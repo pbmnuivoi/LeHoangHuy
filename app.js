@@ -1865,11 +1865,16 @@
     var extraPdfs = [];
     var extraHtmlFiles = []; // { name, html }
     var bodySeed = '';
+    var layoutSeed = '1';
     try {
       if (post.contentHtml) {
         var tmp = String(post.contentHtml);
         var mm;
-        // Ảnh media-img
+        // Layout gallery (nếu có)
+        var reLay = /class=["'][^"']*media-gallery-([1-4])[^"']*["']/i;
+        var lm = reLay.exec(tmp);
+        if (lm) layoutSeed = lm[1];
+        // Ảnh trong gallery hoặc media-img đơn
         var reImg = /<p class="media-img">[\s\S]*?<img[^>]+src=["'](https?:[^"']+)["'][^>]*>[\s\S]*?<\/p>/gi;
         while ((mm = reImg.exec(tmp))) {
           if (extraImgs.indexOf(mm[1]) < 0) extraImgs.push(mm[1]);
@@ -1901,6 +1906,7 @@
         }
         // Body text: bỏ media blocks
         var clean = tmp
+          .replace(/<div class="media-gallery[\s\S]*?<\/div>/gi, '')
           .replace(/<p class="media-img">[\s\S]*?<\/p>/gi, '')
           .replace(/<div class="media-pdf"[\s\S]*?<\/div>/gi, '')
           .replace(/<div class="media-embed-wrap"[\s\S]*?<\/div>/gi, '')
@@ -1946,6 +1952,14 @@
       '<div class="btn-group img-actions">' +
       '<button type="button" class="btn btn-outline" id="btnAddImgUrl">+ Thêm URL ảnh</button>' +
       '<label class="btn btn-outline file-btn">Upload ảnh<input type="file" id="postImgFile" accept="image/*" hidden multiple></label>' +
+      '<div class="img-layout-row">' +
+      '<label for="imgLayout">Bố cục ảnh hiển thị</label>' +
+      '<select id="imgLayout" name="imgLayout">' +
+      '<option value="1">Tuần tự (1 ảnh / hàng)</option>' +
+      '<option value="2">Ảnh đôi (2 ảnh / hàng)</option>' +
+      '<option value="3">3 ảnh / hàng</option>' +
+      '<option value="4">4 ảnh / hàng</option>' +
+      '</select></div>' +
       '<span class="dim" id="upMsg"></span></div></div></div>' +
 
       '<div class="form-section">' +
@@ -1984,6 +1998,12 @@
       '</div></form></div>');
 
     var imgUrls = extraImgs.slice();
+    var imgLayoutSel = el('imgLayout');
+    if (imgLayoutSel) {
+      try { imgLayoutSel.value = String(layoutSeed || '1'); } catch (e1) {}
+    }
+    // layoutSeed may be local to try block — fallback
+    if (imgLayoutSel && !imgLayoutSel.value) imgLayoutSel.value = '1';
     var pdfItems = extraPdfs.slice(); // {url, title}
     var htmlItems = extraHtmlFiles.slice(); // {name, html}
 
@@ -2183,9 +2203,17 @@
 
       // Nội dung: text (có auto-link + auto-img) + video trước, media cuối
       var body = buildContentHtml(fd.bodyText, '', fd.videoUrl);
-      var mediaHtml = imgUrls.map(function (u) {
-        return '<p class="media-img"><img src="' + esc(u) + '" alt="" loading="lazy"></p>';
-      }).join('');
+      var layoutVal = '1';
+      var layoutEl = el('imgLayout');
+      if (layoutEl && layoutEl.value) layoutVal = String(layoutEl.value);
+      if (['1','2','3','4'].indexOf(layoutVal) < 0) layoutVal = '1';
+      var mediaHtml = '';
+      if (imgUrls.length) {
+        var imgs = imgUrls.map(function (u) {
+          return '<p class="media-img"><img src="' + esc(u) + '" alt="" loading="lazy"></p>';
+        }).join('');
+        mediaHtml = '<div class="media-gallery media-gallery-' + layoutVal + '" data-layout="' + layoutVal + '">' + imgs + '</div>';
+      }
       var pdfHtml = pdfItems.map(function (it) {
         return buildPdfEmbed(it.url, it.title);
       }).join('');
