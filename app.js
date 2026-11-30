@@ -1070,19 +1070,39 @@
         icoCall.classList.add('hidden');
       }
     }
+    var zaloNumEl = document.getElementById('fZaloNum');
+    function showZaloNumber(displayNum, digits) {
+      if (icoZalo) {
+        icoZalo.classList.remove('hidden');
+        icoZalo.href = 'javascript:void(0)';
+        icoZalo.removeAttribute('target');
+        icoZalo.title = 'Zalo: ' + displayNum;
+        icoZalo.onclick = function (ev) {
+          if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+          try { if (navigator.clipboard && digits) navigator.clipboard.writeText(digits); } catch (e) {}
+          if (typeof toast === 'function') toast('Zalo: ' + displayNum);
+          else alert('Zalo: ' + displayNum);
+          return false;
+        };
+      }
+      if (zaloNumEl) {
+        zaloNumEl.textContent = 'Zalo: ' + displayNum;
+        zaloNumEl.classList.remove('hidden');
+      }
+    }
+    function hideZaloNumber() {
+      if (icoZalo) icoZalo.classList.add('hidden');
+      if (zaloNumEl) { zaloNumEl.textContent = ''; zaloNumEl.classList.add('hidden'); }
+    }
     if (icoZalo) {
-      // Luôn hiện Zalo nếu có số ĐT / Zalo trong cấu hình
       var zaloDigits = normalizePhoneDigits(zalo || phone);
       if (zaloDigits) {
-        icoZalo.href = 'https://zalo.me/' + zaloDigits;
-        icoZalo.classList.remove('hidden');
-        icoZalo.style.display = '';
-      } else if (/zalo\.me\//i.test(zalo)) {
-        icoZalo.href = zalo.indexOf('http') === 0 ? zalo : ('https://' + zalo.replace(/^\/+/, ''));
-        icoZalo.classList.remove('hidden');
-        icoZalo.style.display = '';
+        // Hiển thị dạng 0xxx cho dễ đọc
+        var display = zaloDigits;
+        if (display.indexOf('84') === 0 && display.length >= 11) display = '0' + display.slice(2);
+        showZaloNumber(display, zaloDigits);
       } else {
-        icoZalo.classList.add('hidden');
+        hideZaloNumber();
       }
     }
     if (icoMeta) {
@@ -1106,7 +1126,7 @@
       }
     }
 
-    // Fallback: nếu có số trong dòng liên hệ mà phone config rỗng
+    // Fallback: lấy số từ dòng liên hệ nếu config rỗng
     if (icoZalo && icoZalo.classList.contains('hidden')) {
       var contactEl = document.getElementById('fContact');
       var contactTxt = contactEl ? (contactEl.textContent || '') : '';
@@ -1114,8 +1134,8 @@
       if (m) {
         var zd = normalizePhoneDigits(m[0]);
         if (zd) {
-          icoZalo.href = 'https://zalo.me/' + zd;
-          icoZalo.classList.remove('hidden');
+          var disp = zd.indexOf('84') === 0 && zd.length >= 11 ? ('0' + zd.slice(2)) : zd;
+          showZaloNumber(disp, zd);
         }
       }
     }
