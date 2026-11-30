@@ -1545,3 +1545,68 @@ button.is-loading::after {
   height:40px;border:1px solid #d5deea;border-radius:10px;padding:0 12px;
   font:inherit;font-size:13px;background:#fff;min-width:180px
 }
+
+/* Chú thích ảnh trong bài */
+.media-cap{
+  margin:8px 0 0 !important;
+  padding:0 4px !important;
+  font-size:13px !important;
+  line-height:1.45 !important;
+  color:#475569 !important;
+  text-align:center !important;
+  font-style:italic !important
+}
+.media-gallery > .media-img{
+  display:flex !important;
+  flex-direction:column !important;
+  aspect-ratio:auto !important;
+  overflow:visible !important;
+  background:transparent !important
+}
+.media-gallery > .media-img > img{
+  position:relative !important;
+  inset:auto !important;
+  width:100% !important;
+  height:auto !important;
+  aspect-ratio:16/9 !important;
+  object-fit:cover !important;
+  border-radius:12px !important;
+  background:#eef2f7
+}
+.article-body > .media-img{
+  display:flex !important;
+  flex-direction:column !important;
+  aspect-ratio:auto !important;
+  overflow:visible !important;
+  background:transparent !important
+}
+.article-body > .media-img > img{
+  position:relative !important;
+  inset:auto !important;
+  width:100% !important;
+  height:auto !important;
+  aspect-ratio:16/9 !important;
+  object-fit:cover !important;
+  border-radius:12px !important;
+  background:#eef2f7
+}
+
+/* Form: URL + ghi chú ảnh */
+.img-row-cap{
+  align-items:flex-start !important;
+  flex-wrap:wrap
+}
+.img-row-fields{
+  flex:1;
+  min-width:180px;
+  display:grid;
+  gap:6px
+}
+.img-row-fields input{
+  width:100%;
+  border:1px solid #d5deea;
+  border-radius:8px;
+  padding:8px 10px;
+  font:inherit;
+  font-size:13px
+}
