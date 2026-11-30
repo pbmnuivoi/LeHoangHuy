@@ -1037,6 +1037,105 @@
     }).catch(function () { /* giữ dữ liệu cũ nếu lỗi mạng */ });
   }
 
+  function digitsOnly(s) {
+    return String(s || '').replace(/\D/g, '');
+  }
+
+  function paintFooterExtras(cfg) {
+    cfg = cfg || {};
+    var phone = String(cfg.phone || '').trim();
+    var zalo = String(cfg.zalo || cfg.zaloPhone || phone || '').trim();
+    var fb = String(cfg.facebook || cfg.facebookUrl || cfg.meta || '').trim();
+    var addr = String(cfg.address || '').trim();
+
+    var icoCall = document.getElementById('icoCall');
+    var icoZalo = document.getElementById('icoZalo');
+    var icoMeta = document.getElementById('icoMeta');
+    var mapWrap = document.getElementById('fMapWrap');
+    var mapFrame = document.getElementById('fMap');
+
+    if (icoCall) {
+      if (phone) {
+        icoCall.href = 'tel:' + digitsOnly(phone);
+        icoCall.classList.remove('hidden');
+      } else {
+        icoCall.classList.add('hidden');
+      }
+    }
+    if (icoZalo) {
+      var zaloDigits = digitsOnly(zalo);
+      if (zaloDigits) {
+        icoZalo.href = 'https://zalo.me/' + zaloDigits;
+        icoZalo.classList.remove('hidden');
+      } else {
+        icoZalo.classList.add('hidden');
+      }
+    }
+    if (icoMeta) {
+      if (fb) {
+        if (!/^https?:\/\//i.test(fb)) fb = 'https://' + fb.replace(/^\/+/, '');
+        icoMeta.href = fb;
+        icoMeta.classList.remove('hidden');
+      } else {
+        icoMeta.classList.add('hidden');
+      }
+    }
+
+    if (mapWrap && mapFrame) {
+      if (addr) {
+        var q = encodeURIComponent(addr);
+        mapFrame.src = 'https://maps.google.com/maps?q=' + q + '&z=16&output=embed';
+        mapWrap.classList.remove('hidden');
+      } else {
+        mapFrame.removeAttribute('src');
+        mapWrap.classList.add('hidden');
+      }
+    }
+  }
+
+  var _visitTracked = false;
+  function trackVisit() {
+    var el = document.getElementById('visitCount');
+    if (!el) return;
+
+    function setCount(n) {
+      var num = Number(n);
+      if (!isFinite(num) || num < 0) num = 0;
+      el.textContent = num.toLocaleString('vi-VN');
+    }
+
+    // Ưu tiên API (GAS) nếu có; không thì dùng localStorage + session
+    if (!_visitTracked) {
+      _visitTracked = true;
+      api('publicVisit', {}).then(function (d) {
+        if (d && (d.count != null || d.visits != null)) {
+          setCount(d.count != null ? d.count : d.visits);
+          return;
+        }
+        throw new Error('no count');
+      }).catch(function () {
+        try {
+          var key = 'pbm_visit_total';
+          var sess = 'pbm_visit_sess';
+          var total = parseInt(localStorage.getItem(key) || '0', 10) || 0;
+          if (!sessionStorage.getItem(sess)) {
+            total += 1;
+            localStorage.setItem(key, String(total));
+            sessionStorage.setItem(sess, '1');
+          }
+          setCount(total);
+        } catch (e) {
+          setCount(1);
+        }
+      });
+    } else {
+      try {
+        var t = parseInt(localStorage.getItem('pbm_visit_total') || '0', 10) || 0;
+        if (t) setCount(t);
+      } catch (e) {}
+    }
+  }
+
   function paintPublicShell() {
     var cfg = state.config || {};
     var name = cfg.schoolName || 'Cổng thông tin trường học';
@@ -1049,6 +1148,8 @@
     setText('#fAddr', cfg.address || 'Địa chỉ đơn vị');
     setText('#fContact', [cfg.phone && ('ĐT: ' + cfg.phone), cfg.email].filter(Boolean).join(' · ') || '—');
     applyLogo();
+    paintFooterExtras(cfg);
+    trackVisit();
 
     // Logo click = trang chủ; nav hỗ trợ menu cấp 2–3
     var all = homeMenus();
@@ -2504,6 +2605,8 @@
       field('Địa chỉ', 'address', c.address) +
       field('Điện thoại', 'phone', c.phone) +
       field('Email', 'email', c.email) +
+      field('Zalo (số điện thoại)', 'zalo', c.zalo || c.zaloPhone || '') +
+      field('Facebook / Meta (URL trang)', 'facebook', c.facebook || c.facebookUrl || '') +
       field('Tiêu đề hero', 'welcomeTitle', c.welcomeTitle) +
       '</div>' +
       '<div class="config-text-fields">' +
@@ -2552,7 +2655,7 @@
       e.preventDefault();
       var fd = new FormData(e.target);
       var config = {};
-      ['schoolName','logoUrl','headerSubtitle','footerSystemTitle','footerSystemText','address','phone','email','welcomeTitle','welcomeText','introHtml',
+      ['schoolName','logoUrl','headerSubtitle','footerSystemTitle','footerSystemText','address','phone','email','zalo','facebook','welcomeTitle','welcomeText','introHtml',
         'homeAppsLimit','galleryCount','homeNewsLimit','homeNoticeLimit','menuPostLimit','homePostLimit','driveFolderId','bannerUrl',
         'homeOrderIntro','homeOrderApps','homeOrderGallery','homeOrderNews','homeOrderNotice','homeOrderContact'
       ].forEach(function (k) { if (fd.has(k)) config[k] = fd.get(k); });
@@ -2562,7 +2665,7 @@
       });
       api('saveConfig', { config: config }).then(function () {
         state.config = Object.assign({}, state.config, config);
-        applyLogo(); paintSide(); toast('Đã lưu cấu hình');
+        applyLogo(); paintSide(); paintFooterExtras(state.config); toast('Đã lưu cấu hình');
       }).catch(function (err) { toast(err.message); });
     };
     var lf = el('logoFile');
