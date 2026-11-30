@@ -1070,29 +1070,25 @@
         icoCall.classList.add('hidden');
       }
     }
-    var zaloNumEl = document.getElementById('fZaloNum');
     function showZaloNumber(displayNum, digits) {
-      if (icoZalo) {
-        icoZalo.classList.remove('hidden');
-        icoZalo.href = 'javascript:void(0)';
-        icoZalo.removeAttribute('target');
-        icoZalo.title = 'Zalo: ' + displayNum;
-        icoZalo.onclick = function (ev) {
-          if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-          try { if (navigator.clipboard && digits) navigator.clipboard.writeText(digits); } catch (e) {}
-          if (typeof toast === 'function') toast('Zalo: ' + displayNum);
-          else alert('Zalo: ' + displayNum);
-          return false;
-        };
-      }
-      if (zaloNumEl) {
-        zaloNumEl.textContent = 'Zalo: ' + displayNum;
-        zaloNumEl.classList.remove('hidden');
-      }
+      if (!icoZalo) return;
+      icoZalo.classList.remove('hidden');
+      icoZalo.href = 'javascript:void(0)';
+      icoZalo.removeAttribute('target');
+      icoZalo.title = 'Zalo: ' + displayNum;
+      icoZalo.onclick = function (ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        try { if (navigator.clipboard && digits) navigator.clipboard.writeText(digits); } catch (e) {}
+        if (typeof toast === 'function') toast('Zalo: ' + displayNum);
+        else alert('Zalo: ' + displayNum);
+        return false;
+      };
     }
     function hideZaloNumber() {
-      if (icoZalo) icoZalo.classList.add('hidden');
-      if (zaloNumEl) { zaloNumEl.textContent = ''; zaloNumEl.classList.add('hidden'); }
+      if (icoZalo) {
+        icoZalo.classList.add('hidden');
+        icoZalo.onclick = null;
+      }
     }
     if (icoZalo) {
       var zaloDigits = normalizePhoneDigits(zalo || phone);
