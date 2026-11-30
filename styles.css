@@ -1778,3 +1778,9 @@ body.dark-mode a { color: #93c5fd; }
 body.dark-mode .visit-bar { position: relative; z-index: 5; }
 .theme-toggle { position: relative; z-index: 6; pointer-events: auto; }
 .theme-toggle-track, .theme-toggle-thumb { pointer-events: none; }
+
+/* URL inputs for PDF attachments and Google Forms in the post editor */
+.media-url-entry{display:flex;align-items:stretch;gap:8px;margin:10px 0;flex-wrap:wrap}
+.media-url-entry input{flex:1 1 260px;min-width:0;width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line,#cbd5e1);border-radius:9px;background:var(--card,#fff);color:var(--ink,#0f172a);font:inherit}
+.media-url-entry input:focus{outline:2px solid rgba(59,130,246,.22);border-color:#3b82f6}
+@media(max-width:600px){.media-url-entry{flex-direction:column}.media-url-entry .btn{width:100%;justify-content:center}}
