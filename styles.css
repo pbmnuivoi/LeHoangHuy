@@ -104,9 +104,9 @@ a.card{text-decoration:none}
   font-size:13px
 }
 .foot-grid{
-  display:grid;
-  grid-template-columns:1.15fr 1fr 1.1fr 200px;
-  gap:20px 24px;
+  display:grid !important;
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,1.1fr) 190px !important;
+  gap:16px 20px;
   align-items:start
 }
 .foot-col{
@@ -149,8 +149,7 @@ a.card{text-decoration:none}
   transition:transform .15s ease,box-shadow .15s ease;
   flex-shrink:0;
   border:0;
-  opacity:1 !important;
-  visibility:visible
+  cursor:pointer
 }
 .foot-ico.hidden{display:none !important}
 .foot-ico svg{display:block;width:18px;height:18px;pointer-events:none}
@@ -161,10 +160,19 @@ a.card{text-decoration:none}
 .foot-ico-call{background:#16a34a !important}
 .foot-ico-zalo{background:#0068ff !important}
 .foot-ico-meta{background:#1877f2 !important}
-.foot-map-col{
-  min-width:0
+.foot-zalo-num{
+  margin-top:8px;
+  font-size:12.5px;
+  color:#0068ff;
+  font-weight:600;
+  letter-spacing:.02em
 }
-.foot-map-col.hidden{display:none}
+.foot-zalo-num.hidden{display:none}
+.foot-map-col{
+  min-width:0;
+  width:190px
+}
+.foot-map-col.hidden{display:none !important}
 .foot-map{
   width:100%;
   height:2.5cm;
@@ -209,15 +217,22 @@ a.card{text-decoration:none}
   border-radius:999px;
   box-shadow:0 1px 2px rgba(15,23,42,.04)
 }
-@media(max-width:960px){
-  .foot-grid{grid-template-columns:1fr 1fr;gap:18px}
-  .foot-map-col{grid-column:1/-1;max-width:280px}
+/* Chỉ xếp dọc khi màn hình rất hẹp */
+@media(max-width:720px){
+  .foot-grid{
+    grid-template-columns:1fr 1fr !important;
+    gap:16px
+  }
+  .foot-map-col{
+    grid-column:1 / -1;
+    width:100%;
+    max-width:280px
+  }
   .foot-map{height:2.5cm}
 }
-@media(max-width:640px){
-  .foot-grid{grid-template-columns:1fr;gap:16px}
+@media(max-width:520px){
+  .foot-grid{grid-template-columns:1fr !important}
   .foot-map-col{max-width:100%}
-  .foot-map{height:2.5cm}
 }
 
 /* ===== Workspace + Sidebar ===== */
