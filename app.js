@@ -1953,8 +1953,7 @@
       '<button type="button" class="btn btn-outline" id="btnAddImgUrl">+ Thêm URL ảnh</button>' +
       '<label class="btn btn-outline file-btn">Upload ảnh<input type="file" id="postImgFile" accept="image/*" hidden multiple></label>' +
       '<div class="img-layout-row">' +
-      '<label for="imgLayout">Bố cục ảnh hiển thị</label>' +
-      '<select id="imgLayout" name="imgLayout">' +
+      '<select id="imgLayout" name="imgLayout" title="Bố cục ảnh hiển thị" aria-label="Bố cục ảnh hiển thị">' +
       '<option value="1">Tuần tự (1 ảnh / hàng)</option>' +
       '<option value="2">Ảnh đôi (2 ảnh / hàng)</option>' +
       '<option value="3">3 ảnh / hàng</option>' +
