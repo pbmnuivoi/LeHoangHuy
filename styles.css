@@ -1724,3 +1724,51 @@ body.dark-mode .work-main{background:var(--bg);color:var(--ink)}
 body.dark-mode table{color:var(--ink)}
 body.dark-mode th,body.dark-mode td{border-color:var(--line)}
 body.dark-mode .tag{background:#243b5b;color:#bfdbfe}
+
+
+/* Danh sách bài viết ở TẤT CẢ chuyên mục: điện thoại luôn một cột.
+   Không tác động .media-gallery/.article-gallery là lưới ảnh bên trong bài viết. */
+@media (max-width: 520px) {
+  #publicMain .post-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+  #publicMain .post-grid > .post { width: 100% !important; min-width: 0 !important; }
+}
+
+/* Tăng độ phủ màu nền tối trên toàn bộ các khu vực công khai và nội dung. */
+body.dark-mode {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+}
+body.dark-mode #publicApp,
+body.dark-mode #publicMain,
+body.dark-mode .main,
+body.dark-mode .sec,
+body.dark-mode .page-head {
+  background: transparent !important;
+  color: var(--ink) !important;
+}
+body.dark-mode .panel,
+body.dark-mode .card,
+body.dark-mode .post,
+body.dark-mode .notice-list,
+body.dark-mode .intro-box,
+body.dark-mode .menu-search-panel,
+body.dark-mode .menu-post-search,
+body.dark-mode .empty,
+body.dark-mode .pager {
+  background: var(--card) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+body.dark-mode h1, body.dark-mode h2, body.dark-mode h3,
+body.dark-mode .post-body, body.dark-mode .post-body p,
+body.dark-mode .post-body b, body.dark-mode .sec-h {
+  color: var(--ink);
+}
+body.dark-mode a { color: #93c5fd; }
+body.dark-mode .visit-bar { position: relative; z-index: 5; }
+.theme-toggle { position: relative; z-index: 6; pointer-events: auto; }
+.theme-toggle-track, .theme-toggle-thumb { pointer-events: none; }
