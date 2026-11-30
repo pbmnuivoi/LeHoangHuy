@@ -422,54 +422,10 @@ a.card{text-decoration:none}
 .article-gallery a,.article-gallery .g-item{display:block;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:#eef2f7}
 .article-gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
 .article-gallery a:hover img{transform:scale(1.05)}
-.article-body{text-align:left}
-.article-body p{text-align:left}
-.media-img{margin:18px auto;text-align:center;width:100%}
-.media-img img{
-  max-width:100%;
-  width:100%;
-  height:auto;
-  border-radius:12px;
-  display:block;
-  margin:0 auto;
-  object-fit:contain
-}
-.media-gallery{
-  display:grid;
-  gap:12px;
-  margin:18px auto;
-  width:100%;
-  max-width:100%
-}
-.media-gallery-1{grid-template-columns:1fr;max-width:100%;margin-left:auto;margin-right:auto}
-.media-gallery-1 .media-img img{
-  width:100%;
-  max-width:100%;
-  max-height:none;
-  height:auto;
-  object-fit:contain;
-  display:block;
-  margin:0 auto
-}
-.media-gallery-2{grid-template-columns:1fr 1fr}
-.media-gallery-3{grid-template-columns:1fr 1fr 1fr}
-.media-gallery-4{grid-template-columns:1fr 1fr 1fr 1fr}
-.media-gallery .media-img{margin:0;text-align:center}
-.media-gallery .media-img img{
-  width:100%;
-  max-width:100%;
-  height:auto;
-  max-height:none;
-  object-fit:cover;
-  border-radius:12px;
-  display:block
-}
-@media(max-width:700px){
-  .media-gallery-3,.media-gallery-4{grid-template-columns:1fr 1fr}
-}
+.media-gallery-1 .media-gallery @media(max-width:700px){
+  .media-gallery-3,}
 @media(max-width:480px){
-  .media-gallery-2,.media-gallery-3,.media-gallery-4{grid-template-columns:1fr}
-}
+  .media-gallery-2,.media-gallery-3,}
 
 .search-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .search-bar input[type="search"]{flex:1;min-width:160px;max-width:280px}
@@ -1505,54 +1461,9 @@ button.is-loading::after {
   .menu-search-panel .menu-post-search input{height:38px;font-size:13px}
 }
 
-.img-layout-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
-.img-layout-row label{display:none !important}
-.img-layout-row select{
-  height:40px;border:1px solid #d5deea;border-radius:10px;padding:0 12px;
-  font:inherit;font-size:13px;background:#fff;min-width:160px
-}
-
-.article-body{text-align:left}
-.article-body p{text-align:left}
 .article-body .media-img,
-.article-body .media-gallery{
-  text-align:center;
-  margin-left:auto;
-  margin-right:auto;
-  width:100%
-}
-.article-body .media-gallery-1 .media-img img,
-.article-body > .media-img img{
-  width:100%;
-  max-width:100%;
-  height:auto;
-  display:block;
-  margin:0 auto;
-  object-fit:contain
-}
-
-
-/* Ảnh trong bài viết */
-#publicMain .article-body,
-.article-body{
-  text-align:left
-}
-#publicMain .article-body p,
-.article-body p{
-  text-align:left
-}
-#publicMain .article-body .media-img,
-#publicMain .article-body .media-gallery,
-.article-body .media-img,
-.article-body .media-gallery{
-  display:block !important;
-  width:100% !important;
-  max-width:100% !important;
-  margin:18px auto !important;
-  text-align:center !important;
-  float:none !important
-}
-/* Tuần tự 1 ảnh/hàng: khung 16:9, ảnh cover full khung */
+.article-body .article-body .media-gallery-1 .media-img img,
+.article-body > /* Tuần tự 1 ảnh/hàng: khung 16:9, ảnh cover full khung */
 #publicMain .article-body .media-gallery-1 .media-img,
 #publicMain .article-body > .media-img,
 .article-body .media-gallery-1 .media-img,
@@ -1567,20 +1478,7 @@ button.is-loading::after {
 #publicMain .article-body .media-gallery-1 .media-img img,
 #publicMain .article-body > .media-img img,
 .article-body .media-gallery-1 .media-img img,
-.article-body > .media-img img{
-  position:absolute !important;
-  inset:0 !important;
-  width:100% !important;
-  height:100% !important;
-  max-width:none !important;
-  max-height:none !important;
-  object-fit:cover !important;
-  object-position:center !important;
-  display:block !important;
-  margin:0 !important;
-  border-radius:12px !important
-}
-/* Lưới 2/3/4: ô ảnh tỉ lệ 16:9 */
+.article-body > /* Lưới 2/3/4: ô ảnh tỉ lệ 16:9 */
 #publicMain .article-body .media-gallery-2 .media-img,
 #publicMain .article-body .media-gallery-3 .media-img,
 #publicMain .article-body .media-gallery-4 .media-img,
@@ -1600,15 +1498,71 @@ button.is-loading::after {
 #publicMain .article-body .media-gallery-4 .media-img img,
 .article-body .media-gallery-2 .media-img img,
 .article-body .media-gallery-3 .media-img img,
-.article-body .media-gallery-4 .media-img img{
-  position:absolute !important;
-  inset:0 !important;
-  width:100% !important;
-  height:100% !important;
-  max-height:none !important;
-  object-fit:cover !important;
-  object-position:center !important;
-  display:block !important;
-  margin:0 !important;
-  border-radius:12px !important
+.article-body .media-gallery-4
+
+/* ===== Ảnh trong bài viết (bố cục 1/2/3/4) ===== */
+.article-body{text-align:left;line-height:1.8;font-size:15px}
+.article-body > p{text-align:left}
+
+.media-gallery{
+  display:grid !important;
+  gap:14px;
+  width:100%;
+  max-width:100%;
+  margin:18px auto;
+  box-sizing:border-box
+}
+.media-gallery-1{grid-template-columns:1fr !important}
+.media-gallery-2{grid-template-columns:1fr 1fr !important}
+.media-gallery-3{grid-template-columns:1fr 1fr 1fr !important}
+.media-gallery-4{grid-template-columns:1fr 1fr 1fr 1fr !important}
+
+.media-gallery .media-img,
+.article-body > .media-img{
+  margin:0;
+  width:100%;
+  position:relative;
+  aspect-ratio:16 / 9;
+  overflow:hidden;
+  border-radius:12px;
+  background:#eef2f7;
+  text-align:center
+}
+.media-gallery .media-img img,
+.article-body > .media-img img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  object-fit:cover;
+  object-position:center;
+  display:block;
+  margin:0;
+  border-radius:12px
+}
+
+/* Ảnh đơn không bọc gallery (bài cũ) */
+.article-body > .media-img{
+  margin:18px auto;
+  display:block
+}
+
+@media(max-width:800px){
+  .media-gallery-3,
+  .media-gallery-4{grid-template-columns:1fr 1fr !important}
+}
+@media(max-width:520px){
+  .media-gallery-2,
+  .media-gallery-3,
+  .media-gallery-4{grid-template-columns:1fr !important}
+  .media-gallery{gap:10px}
+}
+
+.img-layout-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+.img-layout-row label{display:none !important}
+.img-layout-row select{
+  height:40px;border:1px solid #d5deea;border-radius:10px;padding:0 12px;
+  font:inherit;font-size:13px;background:#fff;min-width:180px
 }
