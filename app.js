@@ -1053,7 +1053,7 @@
     cfg = cfg || {};
     var phone = String(cfg.phone || cfg.hotline || '').trim();
     var zalo = String(cfg.zalo || cfg.zaloPhone || cfg.zaloUrl || phone || '').trim();
-    var fb = String(cfg.facebook || cfg.facebookUrl || cfg.meta || cfg.fanpage || '').trim();
+    var fb = String(cfg.messenger || cfg.facebook || cfg.facebookUrl || cfg.meta || cfg.fanpage || '').trim();
     var addr = String(cfg.address || '').trim();
 
     var icoCall = document.getElementById('icoCall');
@@ -1102,12 +1102,29 @@
       }
     }
     if (icoMeta) {
+      icoMeta.title = 'Messenger';
+      icoMeta.setAttribute('aria-label', 'Messenger');
+      icoMeta.classList.remove('hidden');
       if (fb) {
         if (!/^https?:\/\//i.test(fb)) fb = 'https://' + fb.replace(/^\/+/, '');
-        icoMeta.href = fb;
-        icoMeta.classList.remove('hidden');
+        // Đưa về messenger nếu là link facebook page
+        var messUrl = fb;
+        if (/facebook\.com\//i.test(fb) && !/messenger\.com|m\.me\//i.test(fb)) {
+          messUrl = fb.replace(/https?:\/\/(www\.)?facebook\.com\//i, 'https://m.me/').replace(/\/$/, '');
+        }
+        icoMeta.href = messUrl;
+        icoMeta.target = '_blank';
+        icoMeta.rel = 'noopener';
+        icoMeta.onclick = null;
       } else {
-        icoMeta.classList.add('hidden');
+        icoMeta.href = 'javascript:void(0)';
+        icoMeta.removeAttribute('target');
+        icoMeta.onclick = function (ev) {
+          if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+          if (typeof toast === 'function') toast('Chưa cấu hình link Messenger / Facebook trong Cấu hình cổng');
+          else alert('Chưa cấu hình link Messenger / Facebook');
+          return false;
+        };
       }
     }
 
