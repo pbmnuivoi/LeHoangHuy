@@ -1891,10 +1891,17 @@
         var reLay = /class=["'][^"']*media-gallery-([1-4])[^"']*["']/i;
         var lm = reLay.exec(tmp);
         if (lm) layoutSeed = lm[1];
-        // Ảnh trong gallery hoặc media-img đơn
-        var reImg = /<p class="media-img">[\s\S]*?<img[^>]+src=["'](https?:[^"']+)["'][^>]*>[\s\S]*?<\/p>/gi;
+        // Ảnh trong gallery hoặc media-img đơn (+ chú thích)
+        var reImg = /<div class="media-img"[^>]*>[\s\S]*?<img[^>]+src=["'](https?:[^"']+)["'][^>]*>[\s\S]*?(?:<p class="media-cap">([\s\S]*?)<\/p>)?[\s\S]*?<\/div>/gi;
         while ((mm = reImg.exec(tmp))) {
-          if (extraImgs.indexOf(mm[1]) < 0) extraImgs.push(mm[1]);
+          var cap = (mm[2] || '').replace(/<[^>]+>/g, '').trim();
+          extraImgs.push({ url: mm[1], caption: cap });
+        }
+        if (!extraImgs.length) {
+          reImg = /<p class="media-img">[\s\S]*?<img[^>]+src=["'](https?:[^"']+)["'][^>]*>[\s\S]*?<\/p>/gi;
+          while ((mm = reImg.exec(tmp))) {
+            extraImgs.push({ url: mm[1], caption: '' });
+          }
         }
         // PDF
         var rePdf = /<div class="media-pdf"[\s\S]*?<iframe[^>]+src=["'](https?:[^"']+)["'][^>]*>[\s\S]*?<\/div>/gi;
@@ -1924,6 +1931,7 @@
         // Body text: bỏ media blocks
         var clean = tmp
           .replace(/<div class="media-gallery[\s\S]*?<\/div>/gi, '')
+          .replace(/<div class="media-img"[\s\S]*?<\/div>/gi, '')
           .replace(/<p class="media-img">[\s\S]*?<\/p>/gi, '')
           .replace(/<div class="media-pdf"[\s\S]*?<\/div>/gi, '')
           .replace(/<div class="media-embed-wrap"[\s\S]*?<\/div>/gi, '')
@@ -2013,12 +2021,15 @@
       '<button class="btn btn-outline" type="button" id="btnCancelPost">Hủy</button>' +
       '</div></form></div>');
 
-    var imgUrls = extraImgs.slice();
+    // Chuẩn hoá danh sách ảnh: {url, caption}
+    var imgItems = (extraImgs || []).map(function (it) {
+      if (typeof it === 'string') return { url: it, caption: '' };
+      return { url: String((it && it.url) || ''), caption: String((it && it.caption) || '') };
+    }).filter(function (it) { return it.url; });
     var imgLayoutSel = el('imgLayout');
     if (imgLayoutSel) {
       try { imgLayoutSel.value = String(layoutSeed || '1'); } catch (e1) {}
     }
-    // layoutSeed may be local to try block — fallback
     if (imgLayoutSel && !imgLayoutSel.value) imgLayoutSel.value = '1';
     var pdfItems = extraPdfs.slice(); // {url, title}
     var htmlItems = extraHtmlFiles.slice(); // {name, html}
@@ -2026,24 +2037,32 @@
     function renderImgList() {
       var box = el('imgList');
       if (!box) return;
-      if (!imgUrls.length) {
+      if (!imgItems.length) {
         box.innerHTML = '<p class="dim empty-imgs">Chưa có ảnh trong bài.</p>';
         return;
       }
-      box.innerHTML = imgUrls.map(function (u, i) {
-        return '<div class="img-row">' +
-          '<img src="' + esc(fixDriveUrl(u)) + '" alt="" onerror="this.style.opacity=.25">' +
-          '<input type="text" value="' + esc(u) + '" data-i="' + i + '">' +
+      box.innerHTML = imgItems.map(function (it, i) {
+        return '<div class="img-row img-row-cap">' +
+          '<img src="' + esc(fixDriveUrl(it.url)) + '" alt="" onerror="this.style.opacity=.25">' +
+          '<div class="img-row-fields">' +
+          '<input type="text" value="' + esc(it.url) + '" data-i="' + i + '" data-field="url" placeholder="URL ảnh">' +
+          '<input type="text" value="' + esc(it.caption || '') + '" data-i="' + i + '" data-field="caption" placeholder="Ghi chú / tên ảnh / nội dung ảnh">' +
+          '</div>' +
           '<button type="button" class="btn-sm btn-danger" data-rm="' + i + '">Xóa</button></div>';
       }).join('');
       $$('#imgList [data-rm]').forEach(function (b) {
         b.onclick = function () {
-          imgUrls.splice(Number(b.getAttribute('data-rm')), 1);
+          imgItems.splice(Number(b.getAttribute('data-rm')), 1);
           renderImgList();
         };
       });
       $$('#imgList input[data-i]').forEach(function (inp) {
-        inp.onchange = function () { imgUrls[Number(inp.getAttribute('data-i'))] = inp.value.trim(); };
+        inp.onchange = function () {
+          var i = Number(inp.getAttribute('data-i'));
+          var field = inp.getAttribute('data-field') || 'url';
+          if (!imgItems[i]) return;
+          imgItems[i][field] = inp.value.trim();
+        };
       });
     }
 
@@ -2105,7 +2124,7 @@
 
     el('btnAddImgUrl').onclick = function () {
       var u = prompt('Dán URL ảnh:');
-      if (u) { imgUrls.push(u.trim()); renderImgList(); }
+      if (u) { imgItems.push({ url: u.trim(), caption: '' }); renderImgList(); }
     };
     el('postImgFile').onchange = function () {
       var files = Array.prototype.slice.call(el('postImgFile').files || []);
@@ -2116,7 +2135,7 @@
         chain = chain.then(function () {
           return uploadFileInput(f).then(function (res) {
             var url = res.url || fixDriveUrl(res.fileId || '');
-            imgUrls.push(url);
+            imgItems.push({ url: url, caption: (f && f.name) ? String(f.name).replace(/\.[^.]+$/, '') : '' });
             renderImgList();
           });
         });
@@ -2208,13 +2227,18 @@
 
       // Đồng bộ URL ảnh/PDF từ input
       $$('#imgList input[data-i]').forEach(function (inp) {
-        imgUrls[Number(inp.getAttribute('data-i'))] = inp.value.trim();
+        var i = Number(inp.getAttribute('data-i'));
+        var field = inp.getAttribute('data-field') || 'url';
+        if (!imgItems[i]) imgItems[i] = { url: '', caption: '' };
+        imgItems[i][field] = inp.value.trim();
       });
       $$('#pdfList input[data-pdf-i]').forEach(function (inp) {
         var i = Number(inp.getAttribute('data-pdf-i'));
         if (pdfItems[i]) pdfItems[i].url = inp.value.trim();
       });
-      imgUrls = imgUrls.filter(Boolean).map(fixDriveUrl);
+      imgItems = imgItems.filter(function (it) { return it && it.url; }).map(function (it) {
+        return { url: fixDriveUrl(it.url), caption: String(it.caption || '').trim() };
+      });
       pdfItems = pdfItems.filter(function (it) { return it && it.url; });
 
       // Nội dung: text (có auto-link + auto-img) + video trước, media cuối
@@ -2224,11 +2248,16 @@
       if (layoutEl && layoutEl.value) layoutVal = String(layoutEl.value);
       else if (fd.imgLayout) layoutVal = String(fd.imgLayout);
       if (['1','2','3','4'].indexOf(layoutVal) < 0) layoutVal = '1';
-      try { console.log('[layout]', layoutVal, 'images', imgUrls.length); } catch (eLog) {}
+      try { console.log('[layout]', layoutVal, 'images', imgItems.length); } catch (eLog) {}
       var mediaHtml = '';
-      if (imgUrls.length) {
-        var imgs = imgUrls.map(function (u) {
-          return '<p class="media-img"><img src="' + esc(u) + '" alt="" loading="lazy"></p>';
+      if (imgItems.length) {
+        var imgs = imgItems.map(function (it) {
+          var cap = String(it.caption || '').trim();
+          var alt = esc(cap || '');
+          return '<div class="media-img">' +
+            '<img src="' + esc(it.url) + '" alt="' + alt + '" loading="lazy">' +
+            (cap ? ('<p class="media-cap">' + esc(cap) + '</p>') : '') +
+            '</div>';
         }).join('');
         mediaHtml = '<div class="media-gallery media-gallery-' + layoutVal + '" data-layout="' + layoutVal + '">' + imgs + '</div>';
       }
