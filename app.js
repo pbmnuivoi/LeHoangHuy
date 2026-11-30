@@ -1041,6 +1041,14 @@
     return String(s || '').replace(/\D/g, '');
   }
 
+  function normalizePhoneDigits(s) {
+    var d = digitsOnly(s);
+    if (!d) return '';
+    // 0xxxxxxxxx -> 84xxxxxxxxx (VN) cho Zalo
+    if (d.length === 10 && d.charAt(0) === '0') d = '84' + d.slice(1);
+    return d;
+  }
+
   function paintFooterExtras(cfg) {
     cfg = cfg || {};
     var phone = String(cfg.phone || '').trim();
@@ -1063,7 +1071,7 @@
       }
     }
     if (icoZalo) {
-      var zaloDigits = digitsOnly(zalo);
+      var zaloDigits = normalizePhoneDigits(zalo);
       if (zaloDigits) {
         icoZalo.href = 'https://zalo.me/' + zaloDigits;
         icoZalo.classList.remove('hidden');
