@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#1e4a8c">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%231e4a8c%27/%3E%3Cpath d=%27M50 15 10 40 50 65 90 40Z M10 57 50 82 90 57%27 fill=%27none%27 stroke=%27white%27 stroke-width=%278%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
   <title>Cổng thông tin trường học</title>
-  <link rel="stylesheet" href="styles.css?v=20261129m">
+  <link rel="stylesheet" href="styles.css?v=20261130a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -44,11 +44,41 @@
 
     <footer class="foot">
       <div class="wrap foot-grid">
-        <div><strong id="fName">Cổng thông tin trường học</strong><p id="fAddr" class="dim">Địa chỉ đơn vị</p></div>
-        <div><strong>Liên hệ</strong><p id="fContact" class="dim">—</p></div>
-        <div><strong id="fSystemTitle">Hệ thống</strong><p class="dim" id="fSystemText">Cổng thông tin · Nội bộ nhà trường</p></div>
+        <div class="foot-col">
+          <strong id="fName">Cổng thông tin trường học</strong>
+          <p id="fAddr" class="dim">Địa chỉ đơn vị</p>
+        </div>
+        <div class="foot-col">
+          <strong>Liên hệ</strong>
+          <p id="fContact" class="dim">—</p>
+          <div class="foot-icons" id="fIcons" aria-label="Liên hệ nhanh">
+            <a class="foot-ico foot-ico-call hidden" id="icoCall" href="#" title="Gọi điện" aria-label="Gọi điện">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </a>
+            <a class="foot-ico foot-ico-zalo hidden" id="icoZalo" href="#" target="_blank" rel="noopener" title="Zalo" aria-label="Zalo">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12.52 2C7.08 2 2.75 5.7 2.75 10.32c0 2.7 1.4 5.1 3.6 6.68v3.5l3.3-1.82c.9.25 1.86.38 2.87.38 5.44 0 9.77-3.7 9.77-8.32S17.96 2 12.52 2zm4.56 10.1l-1.68 1.7c-.14.14-.34.2-.53.16-.7-.15-2.4-.86-3.86-2.27-1.34-1.3-2.04-2.74-2.3-3.44-.06-.17.02-.36.16-.48l1.4-1.2c.12-.1.3-.12.45-.05l1.7.8c.18.08.3.26.28.45l-.2 1.55c-.02.16.04.32.16.42l.72.66c.12.11.3.13.45.05l1.55-.75c.17-.08.36-.03.47.11l1.1 1.45c.12.16.1.38-.04.52z"/></svg>
+            </a>
+            <a class="foot-ico foot-ico-meta hidden" id="icoMeta" href="#" target="_blank" rel="noopener" title="Facebook / Meta" aria-label="Facebook">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="foot-col foot-system">
+          <div class="foot-system-text">
+            <strong id="fSystemTitle">Hệ thống</strong>
+            <p class="dim" id="fSystemText">Cổng thông tin · Nội bộ nhà trường</p>
+          </div>
+          <div class="foot-map" id="fMapWrap">
+            <iframe id="fMap" title="Bản đồ đơn vị" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+        </div>
       </div>
     </footer>
+    <div class="visit-bar" id="visitBar">
+      <div class="wrap visit-inner">
+        <span>Lượt truy cập: <strong id="visitCount">—</strong></span>
+      </div>
+    </div>
   </div>
 
   <!-- ========== WORKSPACE (sau đăng nhập) ========== -->
@@ -105,7 +135,7 @@
 
   <div class="toast" id="toast" role="status"></div>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="config.js?v=20261129i"></script>
-  <script src="app.js?v=20261129i"></script>
+  <script src="config.js?v=20261130a"></script>
+  <script src="app.js?v=20261130a"></script>
 </body>
 </html>
