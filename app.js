@@ -3072,3 +3072,39 @@
           welcomeText: 'Không gian thông tin nhà trường.',
           address: '', phone: '', email: ''
         };
+        showPublic();
+      });
+    }
+
+    if (state.token) {
+      api('bootstrap').then(function (d) {
+        apply(d, true); showWork();
+      }).catch(function () {
+        sessionStorage.removeItem('school_token');
+        state.token = ''; state.user = null;
+        startPublic();
+      });
+    } else startPublic();
+  }
+
+  var lf = el('loginForm');
+  if (lf) lf.addEventListener('submit', onLogin);
+  on('btnLogin', 'click', openLogin);
+  on('btnCloseLogin', 'click', closeLogin);
+  on('overlayBg', 'click', closeLogin);
+  on('btnLogout', 'click', onLogout);
+  on('btnBackPublic', 'click', function () { showPublic(); });
+  on('pubHome', 'click', function (e) { e.preventDefault(); renderPublicHome(); });
+  on('pubBurger', 'click', function () {
+    var m = el('homeMnav'); if (m) m.classList.toggle('hidden');
+  });
+  on('sideToggle', 'click', function () {
+    var s = el('side'); if (s) s.classList.toggle('open');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeLogin();
+  });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
