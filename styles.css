@@ -112,11 +112,13 @@ a.card{text-decoration:none}
 .foot{
   border-top:1px solid #e2e8f0;
   background:#fff;
-  padding:24px 0 48px;
-  font-size:13px
+  padding:22px 0 18px;
+  font-size:13px;
+  min-height:220px;
+  box-sizing:border-box
 }
 .foot-grid{
-  margin-bottom:28px;
+  margin-bottom:12px;
   display:grid !important;
   grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,1.1fr) 190px !important;
   gap:16px 20px;
@@ -242,6 +244,49 @@ a.card{text-decoration:none}
   .foot-grid{grid-template-columns:1fr !important}
   .foot-map-col{max-width:100%}
 }
+
+
+/* ===== Bảo trì hệ thống ===== */
+.maint-screen{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px 18px;
+  background:linear-gradient(160deg,#0f1c33 0%,#1e4a8c 55%,#2563eb 100%);
+  color:#fff;
+  text-align:center
+}
+.maint-card{
+  width:min(520px,100%);
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:20px;
+  padding:36px 28px;
+  backdrop-filter:blur(10px);
+  box-shadow:0 20px 50px rgba(0,0,0,.25)
+}
+.maint-ico{
+  width:64px;height:64px;margin:0 auto 16px;border-radius:18px;
+  display:grid;place-items:center;background:rgba(255,255,255,.15);font-size:30px
+}
+.maint-card h1{margin:0 0 10px;font-size:24px;font-weight:800}
+.maint-card .maint-lead{margin:0 0 14px;opacity:.9;font-size:15px;line-height:1.6}
+.maint-card .maint-msg{
+  margin:0;padding:14px 16px;border-radius:12px;
+  background:rgba(255,255,255,.12);font-size:14.5px;line-height:1.7;white-space:pre-wrap
+}
+.maint-card .maint-note{margin:16px 0 0;font-size:12.5px;opacity:.7}
+.form-footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn-maint{background:#b45309;color:#fff;border-color:#b45309}
+.btn-maint:hover{filter:brightness(1.06)}
+.btn-maint-off{background:#047857;color:#fff;border-color:#047857}
+.maint-status{
+  margin-left:4px;font-size:12.5px;font-weight:700;
+  padding:4px 10px;border-radius:999px
+}
+.maint-status.on{background:#fef3c7;color:#92400e}
+.maint-status.off{background:#d1fae5;color:#065f46}
 
 /* ===== Workspace + Sidebar ===== */
 #workApp{display:flex;min-height:100vh;width:100%;background:var(--bg)}
