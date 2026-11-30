@@ -26,7 +26,7 @@ a{color:var(--p);text-decoration:none}
 
 /* ===== Public header ===== */
 .ph{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.ph-inner{display:flex;align-items:center;gap:16px;min-height:70px;padding:4px 0}
+.ph-inner{display:flex;align-items:center;gap:16px;min-height:78px;padding:8px 0}
 .brand{display:flex;align-items:center;gap:12px;color:inherit;min-width:0}
 .brand-ico{width:44px;height:44px;border-radius:12px;background:var(--p);color:#fff;display:grid;place-items:center;flex-shrink:0}
 .brand-ico.sm{width:32px;height:32px;border-radius:9px}
@@ -112,10 +112,11 @@ a.card{text-decoration:none}
 .foot{
   border-top:1px solid #e2e8f0;
   background:#fff;
-  padding:24px 0 0;
+  padding:24px 0 8px;
   font-size:13px
 }
 .foot-grid{
+  margin-bottom:12px;
   display:grid !important;
   grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,1.1fr) 190px !important;
   gap:16px 20px;
@@ -165,7 +166,7 @@ a.card{text-decoration:none}
   overflow:hidden
 }
 .foot-ico.hidden{display:none !important}
-.foot-ico svg{display:block;width:26px;height:26px;pointer-events:none}
+.foot-ico svg{display:block;width:28px;height:28px;pointer-events:none}
 .foot-ico:hover{
   transform:translateY(-2px);
   box-shadow:0 4px 12px rgba(15,23,42,.18)
@@ -190,7 +191,7 @@ a.card{text-decoration:none}
 }
 .foot-map iframe{display:block;width:100%;height:100%;border:0}
 .visit-bar{
-  margin-top:20px;
+  margin-top:16px;
   background:#f1f5f9;
   border-top:1px solid #e2e8f0;
   color:#64748b;
