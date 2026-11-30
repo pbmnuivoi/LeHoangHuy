@@ -13,6 +13,14 @@ body{
 a{color:var(--p);text-decoration:none}
 .hidden{display:none!important}
 .wrap{width:min(1100px,calc(100% - 32px));margin-inline:auto}
+/* Nội dung chính ~85% màn hình; header/footer vẫn full */
+.main.wrap,.foot .wrap,.visit-bar .wrap{
+  width:min(1400px,85vw);
+  max-width:85vw
+}
+@media(max-width:640px){
+  .main.wrap,.foot .wrap,.visit-bar .wrap{width:calc(100% - 32px);max-width:none}
+}
 .dim{color:var(--dim)}
 .full{width:100%}
 
@@ -165,14 +173,14 @@ a.card{text-decoration:none}
 .foot-ico-zalo{background:#0068ff !important}
 .foot-ico-meta{background:#1877f2 !important}
 .foot-map{
-  flex:0 0 220px;
-  width:220px;
-  height:140px;
-  border-radius:12px;
+  flex:0 0 200px;
+  width:200px;
+  height:3.2cm;
+  border-radius:10px;
   overflow:hidden;
   border:1px solid #d0d9e8;
   background:#e8eef6;
-  box-shadow:0 2px 8px rgba(15,23,42,.07)
+  box-shadow:0 1px 4px rgba(15,23,42,.06)
 }
 .foot-map iframe{display:block;width:100%;height:100%;border:0}
 .foot-map.hidden{display:none}
@@ -213,12 +221,12 @@ a.card{text-decoration:none}
 @media(max-width:900px){
   .foot-grid{grid-template-columns:1fr 1fr;gap:18px}
   .foot-system{grid-column:1/-1}
-  .foot-map{flex:0 0 200px;width:200px;height:130px}
+  .foot-map{flex:0 0 180px;width:180px;height:3.2cm}
 }
 @media(max-width:640px){
   .foot-grid{grid-template-columns:1fr;gap:16px}
   .foot-system{flex-direction:column;align-items:stretch}
-  .foot-map{width:100%;max-width:100%;height:160px;flex:none}
+  .foot-map{width:100%;max-width:100%;height:3.2cm;flex:none}
 }
 
 /* ===== Workspace + Sidebar ===== */
