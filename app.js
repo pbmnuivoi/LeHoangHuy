@@ -652,6 +652,7 @@
       if (!/^https?:\/\//i.test(formUrl)) formUrl = 'https://' + formUrl;
       formUrl = formUrl.replace(/\/(?:edit|viewform)(?:\?.*)?$/i, '/viewform');
       if (!/\/viewform(?:[?#]|$)/i.test(formUrl)) formUrl = formUrl.replace(/\/$/, '') + '/viewform';
+      formUrl = formUrl.replace(/[?&]embedded=true(?:&|$)/i, '').replace(/[?&]$/, '');
       formUrl += (formUrl.indexOf('?') >= 0 ? '&' : '?') + 'embedded=true';
       var formOpen = formUrl.replace(/[?&]embedded=true(?:&|$)/, function (m) { return m.charAt(0) === '?' ? '?' : ''; }).replace(/[?&]$/, '');
       return '<div class="media-embed-wrap media-form">' +
@@ -1947,6 +1948,11 @@
             extraImgs.push({ url: mm[1], caption: '' });
           }
         }
+        // Google Forms đã nhúng: đưa URL trở lại ô chỉnh sửa khi sửa bài.
+        var reForm = /<div class="media-embed-wrap[^"]*media-form[^"]*"[\s\S]*?<iframe[^>]+src=["'](https?:[^"']+)["'][^>]*>[\s\S]*?<\/div>/gi;
+        while ((mm = reForm.exec(tmp))) {
+          extraPdfs.push({ url: mm[1].replace(/[?&]embedded=true(?:&|$)/i, '').replace(/[?&]$/, ''), title: 'Khảo sát Google Forms' });
+        }
         // PDF
         var rePdf = /<div class="media-pdf"[\s\S]*?<iframe[^>]+src=["'](https?:[^"']+)["'][^>]*>[\s\S]*?<\/div>/gi;
         while ((mm = rePdf.exec(tmp))) {
@@ -2033,12 +2039,20 @@
       '<div class="form-section">' +
       '<div class="form-section-title">PDF đính kèm (nhúng xem trong bài)</div>' +
       '<div class="img-block">' +
-      '<div class="img-block-head"><b>File PDF</b><span class="dim">Upload hoặc dán link Drive/PDF</span></div>' +
+      '<div class="img-block-head"><b>Đường dẫn PDF</b><span class="dim">Dán link PDF hoặc Google Drive vào ô bên dưới</span></div>' +
+      '<div class="media-url-entry"><input type="url" id="pdfUrlInput" placeholder="Dán URL PDF / link Google Drive tại đây" inputmode="url"><button type="button" class="btn btn-outline" id="btnAddPdfUrl">Thêm PDF</button></div>' +
       '<div id="pdfList" class="img-list"></div>' +
       '<div class="btn-group img-actions">' +
-      '<button type="button" class="btn btn-outline" id="btnAddPdfUrl">+ Thêm URL PDF</button>' +
       '<label class="btn btn-outline file-btn">Upload PDF<input type="file" id="postPdfFile" accept="application/pdf,.pdf" hidden multiple></label>' +
       '<span class="dim" id="upPdfMsg"></span></div></div></div>' +
+
+      '<div class="form-section">' +
+      '<div class="form-section-title">Khảo sát Google Forms</div>' +
+      '<div class="img-block">' +
+      '<div class="img-block-head"><b>Đường dẫn biểu mẫu</b><span class="dim">Dán link gửi biểu mẫu Google Forms</span></div>' +
+      '<div class="media-url-entry"><input type="url" id="formUrlInput" placeholder="https://docs.google.com/forms/.../viewform" inputmode="url"><button type="button" class="btn btn-outline" id="btnAddFormUrl">Thêm khảo sát</button></div>' +
+      '<p class="dim" style="margin:8px 0 0">Biểu mẫu được nhúng trong bài viết; người đọc có thể mở khảo sát bên ngoài nếu điện thoại không hiển thị.</p>' +
+      '</div></div>' +
 
       '<div class="form-section">' +
       '<div class="form-section-title">Nhúng HTML (nạp file .html)</div>' +
@@ -2118,9 +2132,10 @@
         return;
       }
       box.innerHTML = pdfItems.map(function (it, i) {
+        var isForm = /google forms/i.test(it.title || '') || /docs\.google\.com\/forms/i.test(it.url || '');
         return '<div class="img-row pdf-row">' +
-          '<span class="pdf-icon">📄</span>' +
-          '<input type="text" value="' + esc(it.url) + '" data-pdf-i="' + i + '" placeholder="URL PDF">' +
+          '<span class="pdf-icon">' + (isForm ? '📝' : '📄') + '</span>' +
+          '<input type="text" value="' + esc(it.url) + '" data-pdf-i="' + i + '" placeholder="' + (isForm ? 'URL Google Forms' : 'URL PDF') + '">' +
           '<button type="button" class="btn-sm btn-danger" data-pdf-rm="' + i + '">Xóa</button></div>';
       }).join('');
       $$('#pdfList [data-pdf-rm]').forEach(function (b) {
@@ -2195,8 +2210,21 @@
     };
 
     el('btnAddPdfUrl').onclick = function () {
-      var u = prompt('Dán URL PDF hoặc link Google Drive:');
-      if (u) { pdfItems.push({ url: u.trim(), title: 'Tài liệu PDF' }); renderPdfList(); }
+      var input = el('pdfUrlInput');
+      var u = input ? String(input.value || '').trim() : '';
+      if (!u) { toast('Vui lòng dán URL PDF hoặc link Google Drive'); if (input) input.focus(); return; }
+      pdfItems.push({ url: u, title: 'Tài liệu PDF' });
+      if (input) input.value = '';
+      renderPdfList();
+    };
+    el('btnAddFormUrl').onclick = function () {
+      var input = el('formUrlInput');
+      var u = input ? String(input.value || '').trim() : '';
+      if (!u) { toast('Vui lòng dán đường dẫn Google Forms'); if (input) input.focus(); return; }
+      if (!/docs\.google\.com\/forms\//i.test(u)) { toast('Đường dẫn chưa đúng định dạng Google Forms'); if (input) input.focus(); return; }
+      pdfItems.push({ url: u, title: 'Khảo sát Google Forms' });
+      if (input) input.value = '';
+      renderPdfList();
     };
     el('postPdfFile').onchange = function () {
       var files = Array.prototype.slice.call(el('postPdfFile').files || []);
