@@ -1601,6 +1601,23 @@
         });
         return tag.replace(/<img\b/i, '<img referrerpolicy="no-referrer"');
       });
+      // Bảo đảm class lưới ảnh (1/2/3/4) còn hiệu lực
+      html = html.replace(/<div([^>]*class=["'][^"']*media-gallery[^"']*["'][^>]*)>/gi, function (full, attrs) {
+        var layout = '1';
+        var m1 = attrs.match(/media-gallery-([1-4])/);
+        if (m1) layout = m1[1];
+        var m2 = attrs.match(/data-layout=["']([1-4])["']/);
+        if (m2) layout = m2[1];
+        // chuẩn hoá class
+        attrs = attrs.replace(/class=(['"])([^'"]*)\1/i, function (_, q, cls) {
+          cls = cls.replace(/media-gallery-[1-4]/g, '').replace(/\s+/g, ' ').trim();
+          if (cls.indexOf('media-gallery') < 0) cls = (cls + ' media-gallery').trim();
+          cls = cls + ' media-gallery-' + layout;
+          return 'class=' + q + cls + q;
+        });
+        if (!/data-layout=/.test(attrs)) attrs += ' data-layout="' + layout + '"';
+        return '<div' + attrs + '>';
+      });
       var dt = (p.publishedAt || p.createdAt || '').toString().slice(0, 10);
       setHtml('#publicMain',
         '<article class="panel article">' +
@@ -2203,9 +2220,11 @@
       // Nội dung: text (có auto-link + auto-img) + video trước, media cuối
       var body = buildContentHtml(fd.bodyText, '', fd.videoUrl);
       var layoutVal = '1';
-      var layoutEl = el('imgLayout');
+      var layoutEl = form.querySelector('#imgLayout') || el('imgLayout');
       if (layoutEl && layoutEl.value) layoutVal = String(layoutEl.value);
+      else if (fd.imgLayout) layoutVal = String(fd.imgLayout);
       if (['1','2','3','4'].indexOf(layoutVal) < 0) layoutVal = '1';
+      try { console.log('[layout]', layoutVal, 'images', imgUrls.length); } catch (eLog) {}
       var mediaHtml = '';
       if (imgUrls.length) {
         var imgs = imgUrls.map(function (u) {
