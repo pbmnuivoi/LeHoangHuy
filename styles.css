@@ -34,11 +34,12 @@ a{color:var(--p);text-decoration:none}
 .brand small{font-size:12.5px;color:var(--dim);line-height:1.35}
 .ph-nav{display:flex;flex:1;justify-content:center;gap:2px;flex-wrap:wrap}
 .ph-nav button,.ph-mnav button,.side-nav button{
-  border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:#475569;
-  padding:9px 12px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-align:left
+  border:0;background:transparent;font:inherit;font-size:15px;font-weight:650;color:#334155;
+  padding:10px 13px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-align:left
 }
 .ph-nav button:hover,.ph-mnav button:hover{background:#eef3fb;color:var(--p)}
 .ph-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.ph-actions .btn{font-size:14px;padding:10px 16px}
 .burger{display:none;width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
 .ph-mnav{border-top:1px solid var(--line);padding:8px 12px 12px;display:flex;flex-direction:column;gap:2px;background:#fff}
 
