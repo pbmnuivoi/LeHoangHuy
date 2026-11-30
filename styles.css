@@ -150,28 +150,29 @@ a.card{text-decoration:none}
   align-items:center
 }
 .foot-ico{
-  width:40px;
-  height:40px;
+  width:42px;
+  height:42px;
   border-radius:50%;
   display:inline-grid !important;
   place-items:center;
   color:#fff !important;
   text-decoration:none !important;
-  box-shadow:0 2px 8px rgba(15,23,42,.14);
+  box-shadow:0 2px 8px rgba(15,23,42,.16);
   transition:transform .15s ease,box-shadow .15s ease;
   flex-shrink:0;
   border:0;
-  cursor:pointer
+  cursor:pointer;
+  overflow:hidden
 }
 .foot-ico.hidden{display:none !important}
-.foot-ico svg{display:block;width:20px;height:20px;pointer-events:none}
+.foot-ico svg{display:block;width:26px;height:26px;pointer-events:none}
 .foot-ico:hover{
   transform:translateY(-2px);
   box-shadow:0 4px 12px rgba(15,23,42,.18)
 }
 .foot-ico-call{background:#16a34a !important}
 .foot-ico-zalo{background:#0068ff !important}
-.foot-ico-meta,.foot-ico-mess{background:linear-gradient(135deg,#00c6ff 0%,#0078ff 45%,#a033ff 100%) !important}
+.foot-ico-meta,.foot-ico-mess{background:linear-gradient(135deg,#00c6ff 0%,#0078ff 50%,#a033ff 100%) !important}
 
 .foot-map-col{
   min-width:0;
