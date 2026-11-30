@@ -1051,9 +1051,9 @@
 
   function paintFooterExtras(cfg) {
     cfg = cfg || {};
-    var phone = String(cfg.phone || '').trim();
-    var zalo = String(cfg.zalo || cfg.zaloPhone || phone || '').trim();
-    var fb = String(cfg.facebook || cfg.facebookUrl || cfg.meta || '').trim();
+    var phone = String(cfg.phone || cfg.hotline || '').trim();
+    var zalo = String(cfg.zalo || cfg.zaloPhone || cfg.zaloUrl || phone || '').trim();
+    var fb = String(cfg.facebook || cfg.facebookUrl || cfg.meta || cfg.fanpage || '').trim();
     var addr = String(cfg.address || '').trim();
 
     var icoCall = document.getElementById('icoCall');
@@ -1071,10 +1071,16 @@
       }
     }
     if (icoZalo) {
-      var zaloDigits = normalizePhoneDigits(zalo);
+      // Luôn hiện Zalo nếu có số ĐT / Zalo trong cấu hình
+      var zaloDigits = normalizePhoneDigits(zalo || phone);
       if (zaloDigits) {
         icoZalo.href = 'https://zalo.me/' + zaloDigits;
         icoZalo.classList.remove('hidden');
+        icoZalo.style.display = '';
+      } else if (/zalo\.me\//i.test(zalo)) {
+        icoZalo.href = zalo.indexOf('http') === 0 ? zalo : ('https://' + zalo.replace(/^\/+/, ''));
+        icoZalo.classList.remove('hidden');
+        icoZalo.style.display = '';
       } else {
         icoZalo.classList.add('hidden');
       }
