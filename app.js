@@ -644,6 +644,23 @@
   function buildPdfEmbed(url, title) {
     url = String(url || '').trim();
     if (!url) return '';
+
+    // Google Forms: nhận diện link chia sẻ và chuyển sang chế độ nhúng.
+    // Trên Safari/iPhone, cookie bên thứ ba có thể bị chặn nên luôn có nút mở ngoài.
+    if (/^(https?:\/\/)?docs\.google\.com\/forms\//i.test(url)) {
+      var formUrl = url;
+      if (!/^https?:\/\//i.test(formUrl)) formUrl = 'https://' + formUrl;
+      formUrl = formUrl.replace(/\/(?:edit|viewform)(?:\?.*)?$/i, '/viewform');
+      if (!/\/viewform(?:[?#]|$)/i.test(formUrl)) formUrl = formUrl.replace(/\/$/, '') + '/viewform';
+      formUrl += (formUrl.indexOf('?') >= 0 ? '&' : '?') + 'embedded=true';
+      var formOpen = formUrl.replace(/[?&]embedded=true(?:&|$)/, function (m) { return m.charAt(0) === '?' ? '?' : ''; }).replace(/[?&]$/, '');
+      return '<div class="media-embed-wrap media-form">' +
+        '<div class="media-embed-head"><span>📝 ' + esc(title || 'Khảo sát trực tuyến') + '</span>' +
+        '<a class="form-open-link" href="' + esc(formOpen) + '" target="_blank" rel="noopener">Mở khảo sát bên ngoài ↗</a></div>' +
+        '<iframe class="media-embed-frame media-form-frame" src="' + esc(formUrl) + '" title="' + esc(title || 'Khảo sát trực tuyến') + '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe>' +
+        '<p class="media-form-note">Nếu biểu mẫu không hiển thị trong khung trên điện thoại, hãy chọn “Mở khảo sát bên ngoài”.</p></div>';
+    }
+
     // PDF trên Google Drive phải dùng /preview; tuyệt đối không dùng URL lh3
     // dành cho ảnh (lh3.googleusercontent.com/...=w1600).
     var id = '';
