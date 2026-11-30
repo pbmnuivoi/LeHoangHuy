@@ -422,12 +422,11 @@ a.card{text-decoration:none}
 .article-gallery a,.article-gallery .g-item{display:block;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:#eef2f7}
 .article-gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
 .article-gallery a:hover img{transform:scale(1.05)}
-.media-gallery-1 .media-gallery @media(max-width:700px){
-  .media-gallery-3,}
-@media(max-width:480px){
-  .media-gallery-2,.media-gallery-3,}
 
-.search-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+
+@media(max-width:480px){
+  
+
 .search-bar input[type="search"]{flex:1;min-width:160px;max-width:280px}
 .search-bar input[type="date"]{border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit}
 
@@ -1461,106 +1460,86 @@ button.is-loading::after {
   .menu-search-panel .menu-post-search input{height:38px;font-size:13px}
 }
 
-.article-body .media-img,
-.article-body .article-body .media-gallery-1 .media-img img,
-.article-body > /* Tuần tự 1 ảnh/hàng: khung 16:9, ảnh cover full khung */
-#publicMain .article-body .media-gallery-1 .media-img,
-#publicMain .article-body > .media-img,
-.article-body .media-gallery-1 .media-img,
-.article-body > .media-img{
-  position:relative !important;
-  width:100% !important;
-  aspect-ratio:16 / 9 !important;
-  overflow:hidden !important;
-  border-radius:12px !important;
-  background:#eef2f7 !important
-}
-#publicMain .article-body .media-gallery-1 .media-img img,
-#publicMain .article-body > .media-img img,
-.article-body .media-gallery-1 .media-img img,
-.article-body > /* Lưới 2/3/4: ô ảnh tỉ lệ 16:9 */
-#publicMain .article-body .media-gallery-2 .media-img,
-#publicMain .article-body .media-gallery-3 .media-img,
-#publicMain .article-body .media-gallery-4 .media-img,
-.article-body .media-gallery-2 .media-img,
-.article-body .media-gallery-3 .media-img,
-.article-body .media-gallery-4 .media-img{
-  position:relative !important;
-  width:100% !important;
-  aspect-ratio:16 / 9 !important;
-  overflow:hidden !important;
-  border-radius:12px !important;
-  background:#eef2f7 !important;
-  margin:0 !important
-}
-#publicMain .article-body .media-gallery-2 .media-img img,
-#publicMain .article-body .media-gallery-3 .media-img img,
-#publicMain .article-body .media-gallery-4 .media-img img,
+
+
 .article-body .media-gallery-2 .media-img img,
 .article-body .media-gallery-3 .media-img img,
 .article-body .media-gallery-4
 
-/* ===== Ảnh trong bài viết (bố cục 1/2/3/4) ===== */
-.article-body{text-align:left;line-height:1.8;font-size:15px}
+/* ===== Ảnh trong bài: bố cục 1 / 2 / 3 / 4 ===== */
+.article-body{text-align:left}
 .article-body > p{text-align:left}
 
 .media-gallery{
   display:grid !important;
-  gap:14px;
-  width:100%;
-  max-width:100%;
-  margin:18px auto;
-  box-sizing:border-box
+  gap:14px !important;
+  width:100% !important;
+  max-width:100% !important;
+  margin:18px 0 !important;
+  box-sizing:border-box !important
 }
-.media-gallery-1{grid-template-columns:1fr !important}
-.media-gallery-2{grid-template-columns:1fr 1fr !important}
-.media-gallery-3{grid-template-columns:1fr 1fr 1fr !important}
-.media-gallery-4{grid-template-columns:1fr 1fr 1fr 1fr !important}
+.media-gallery.media-gallery-1{grid-template-columns:1fr !important}
+.media-gallery.media-gallery-2{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+.media-gallery.media-gallery-3{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+.media-gallery.media-gallery-4{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
 
-.media-gallery .media-img,
-.article-body > .media-img{
-  margin:0;
-  width:100%;
-  position:relative;
-  aspect-ratio:16 / 9;
-  overflow:hidden;
-  border-radius:12px;
-  background:#eef2f7;
-  text-align:center
+.media-gallery > .media-img{
+  margin:0 !important;
+  width:100% !important;
+  min-width:0 !important;
+  position:relative !important;
+  aspect-ratio:16/9 !important;
+  overflow:hidden !important;
+  border-radius:12px !important;
+  background:#eef2f7 !important
 }
-.media-gallery .media-img img,
-.article-body > .media-img img{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  max-width:none;
-  max-height:none;
-  object-fit:cover;
-  object-position:center;
-  display:block;
-  margin:0;
-  border-radius:12px
+.media-gallery > .media-img > img{
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:none !important;
+  max-height:none !important;
+  object-fit:cover !important;
+  object-position:center !important;
+  display:block !important;
+  margin:0 !important;
+  border-radius:12px !important
 }
 
-/* Ảnh đơn không bọc gallery (bài cũ) */
+/* Ảnh lẻ (không nằm trong gallery) */
 .article-body > .media-img{
-  margin:18px auto;
-  display:block
+  display:block !important;
+  width:100% !important;
+  margin:18px 0 !important;
+  position:relative !important;
+  aspect-ratio:16/9 !important;
+  overflow:hidden !important;
+  border-radius:12px !important;
+  background:#eef2f7 !important
+}
+.article-body > .media-img > img{
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover !important;
+  display:block !important;
+  margin:0 !important
 }
 
 @media(max-width:800px){
-  .media-gallery-3,
-  .media-gallery-4{grid-template-columns:1fr 1fr !important}
+  .media-gallery.media-gallery-3,
+  .media-gallery.media-gallery-4{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
 }
 @media(max-width:520px){
-  .media-gallery-2,
-  .media-gallery-3,
-  .media-gallery-4{grid-template-columns:1fr !important}
-  .media-gallery{gap:10px}
+  .media-gallery.media-gallery-2,
+  .media-gallery.media-gallery-3,
+  .media-gallery.media-gallery-4{grid-template-columns:1fr !important}
+  .media-gallery{gap:10px !important}
 }
 
-.img-layout-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+.img-layout-row{display:inline-flex;align-items:center;gap:8px;margin:0}
 .img-layout-row label{display:none !important}
 .img-layout-row select{
   height:40px;border:1px solid #d5deea;border-radius:10px;padding:0 12px;
