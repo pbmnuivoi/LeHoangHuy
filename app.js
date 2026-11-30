@@ -133,6 +133,12 @@
     'shield-check','lock-keyhole','info','circle-help','map-pin','phone','mail','heart-handshake',
     'trophy','medal','lightbulb','sparkles','database','cloud','download','upload','printer','search'
   ];
+  function isMaintenance(cfg) {
+    cfg = cfg || state.config || {};
+    var v = cfg.maintenanceMode;
+    return v === true || String(v).toLowerCase() === 'true' || String(v) === '1';
+  }
+
   function cfgOn(key, defYes) {
     var v = state.config && state.config[key];
     if (v === undefined || v === null || v === '') return defYes !== false;
@@ -1018,23 +1024,78 @@
   }
 
   /* ===== PUBLIC ===== */
+
+  function renderMaintenanceScreen(cfg) {
+    cfg = cfg || state.config || {};
+    var msg = String(cfg.maintenanceMessage || '').trim();
+    var school = cfg.schoolName || 'Cổng thông tin trường học';
+    hide('#workApp');
+    show('#publicApp');
+    // Ẩn nội dung public thông thường
+    var main = document.getElementById('publicMain');
+    var foot = document.querySelector('#publicApp .foot');
+    var visit = document.getElementById('visitBar');
+    var ph = document.querySelector('#publicApp .ph');
+    if (ph) ph.classList.add('hidden');
+    if (foot) foot.classList.add('hidden');
+    if (visit) visit.classList.add('hidden');
+    if (main) {
+      main.className = '';
+      main.innerHTML =
+        '<div class="maint-screen">' +
+        '<div class="maint-card">' +
+        '<div class="maint-ico" aria-hidden="true">🛠️</div>' +
+        '<h1>Hệ thống đang bảo trì</h1>' +
+        '<p class="maint-lead">Vui lòng quay lại sau. Xin cảm ơn sự thông cảm của quý thầy cô và phụ huynh.</p>' +
+        (msg ? ('<p class="maint-msg">' + esc(msg).replace(/\r?\n/g, '<br>') + '</p>') : '') +
+        '<p class="maint-note">' + esc(school) + '</p>' +
+        '</div></div>';
+    }
+    document.title = 'Bảo trì — ' + school;
+  }
+
+  function clearMaintenanceChrome() {
+    var ph = document.querySelector('#publicApp .ph');
+    var foot = document.querySelector('#publicApp .foot');
+    var visit = document.getElementById('visitBar');
+    var main = document.getElementById('publicMain');
+    if (ph) ph.classList.remove('hidden');
+    if (foot) foot.classList.remove('hidden');
+    if (visit) visit.classList.remove('hidden');
+    if (main) main.className = 'wrap main';
+  }
+
   function showPublic() {
     state.mode = 'public';
     show('#publicApp'); hide('#workApp');
-    paintPublicShell();
-    renderPublicHome();
-    // Lấy lại danh sách bài công khai đầy đủ (không phụ thuộc bootstrap admin)
+    // Lấy dữ liệu public; nếu đang bảo trì thì không render nội dung thường
     api('publicBootstrap', {}).then(function (d) {
       if (state.mode !== 'public') return;
-      // Giữ user/token nếu đang đăng nhập, chỉ cập nhật dữ liệu public
       state.config = d.config || state.config;
+      if (isMaintenance(state.config)) {
+        state.menus = [];
+        state.apps = [];
+        state.categories = [];
+        state.posts = [];
+        renderMaintenanceScreen(state.config);
+        return;
+      }
+      clearMaintenanceChrome();
       state.menus = d.menus || state.menus;
       state.apps = d.apps || state.apps;
       state.categories = d.categories || state.categories;
       state.posts = d.posts || [];
       paintPublicShell();
       renderPublicHome();
-    }).catch(function () { /* giữ dữ liệu cũ nếu lỗi mạng */ });
+    }).catch(function () {
+      if (isMaintenance(state.config)) {
+        renderMaintenanceScreen(state.config);
+        return;
+      }
+      clearMaintenanceChrome();
+      paintPublicShell();
+      renderPublicHome();
+    });
   }
 
   function digitsOnly(s) {
@@ -2712,7 +2773,13 @@
       '</div><div class="btn-group" style="margin-top:10px">' +
       '<label class="btn btn-outline file-btn">Tải logo<input type="file" id="logoFile" accept="image/*,.ico" hidden></label>' +
       '<span class="dim" id="logoUpMsg"></span></div></div>' +
-      '<div class="form-footer"><button class="btn btn-primary" type="submit">Lưu cấu hình</button></div></form>' +
+      '<div class="form-footer">' +
+      '<button class="btn btn-primary" type="submit">Lưu cấu hình</button>' +
+      '<button class="btn ' + (isMaintenance(c) ? 'btn-maint-off' : 'btn-maint') + '" type="button" id="btnMaintenance">' +
+      (isMaintenance(c) ? 'Tắt bảo trì hệ thống' : 'Bảo trì hệ thống') + '</button>' +
+      '<span class="maint-status ' + (isMaintenance(c) ? 'on' : 'off') + '" id="maintStatus">' +
+      (isMaintenance(c) ? 'Đang bật bảo trì' : 'Đang hoạt động bình thường') + '</span>' +
+      '</div></form>' +
       '<div class="danger-zone"><div class="form-section-title">Vùng nguy hiểm (cần admin đã đăng nhập)</div>' +
       '<p class="dim">Không hoàn tác.</p><div class="btn-group">' +
       '<button type="button" class="btn btn-danger-solid" id="btnDelPosts">Xóa tất cả bài đăng</button>' +
@@ -2738,6 +2805,34 @@
         applyLogo(); paintSide(); paintFooterExtras(state.config); toast('Đã lưu cấu hình');
       }).catch(function (err) { toast(err.message); });
     };
+
+    var btnMaint = el('btnMaintenance');
+    if (btnMaint) btnMaint.onclick = function () {
+      var on = isMaintenance(state.config);
+      if (on) {
+        if (!confirm('Tắt chế độ bảo trì và mở lại trang công khai?')) return;
+        api('saveConfig', { config: { maintenanceMode: 'false' } }).then(function () {
+          state.config = Object.assign({}, state.config, { maintenanceMode: 'false' });
+          toast('Đã tắt bảo trì');
+          renderConfig();
+        }).catch(function (err) { toast(err.message); });
+        return;
+      }
+      var currentMsg = String((state.config && state.config.maintenanceMessage) || '');
+      var msg = prompt('Nhập nội dung thông báo bảo trì (hiển thị cho người dùng):', currentMsg);
+      if (msg === null) return; // cancel
+      msg = String(msg || '').trim();
+      if (!msg) {
+        msg = 'Hệ thống đang được nâng cấp / bảo trì. Vui lòng quay lại sau.';
+      }
+      if (!confirm('Bật bảo trì? Trang công khai sẽ chỉ hiện thông báo, không tải dữ liệu.')) return;
+      api('saveConfig', { config: { maintenanceMode: 'true', maintenanceMessage: msg } }).then(function () {
+        state.config = Object.assign({}, state.config, { maintenanceMode: 'true', maintenanceMessage: msg });
+        toast('Đã bật bảo trì hệ thống');
+        renderConfig();
+      }).catch(function (err) { toast(err.message); });
+    };
+
     var lf = el('logoFile');
     if (lf) lf.onchange = function () {
       var f = lf.files && lf.files[0]; if (!f) return;
@@ -2860,7 +2955,13 @@
 
     function startPublic() {
       api('publicBootstrap', {}).then(function (d) {
-        apply(d, false); showPublic();
+        apply(d, false);
+        if (isMaintenance(state.config)) {
+          state.mode = 'public';
+          renderMaintenanceScreen(state.config);
+        } else {
+          showPublic();
+        }
       }).catch(function (e) {
         console.warn(e.message);
         state.config = {
