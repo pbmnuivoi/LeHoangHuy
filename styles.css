@@ -14,12 +14,12 @@ a{color:var(--p);text-decoration:none}
 .hidden{display:none!important}
 .wrap{width:min(1100px,calc(100% - 32px));margin-inline:auto}
 /* Nội dung chính ~85% màn hình; header/footer vẫn full */
-.main.wrap,.foot .wrap,.visit-bar .wrap{
+.ph .wrap,.main.wrap,.foot .wrap,.visit-bar .wrap{
   width:min(1500px,90vw);
   max-width:90vw
 }
 @media(max-width:640px){
-  .main.wrap,.foot .wrap,.visit-bar .wrap{width:calc(100% - 32px);max-width:none}
+  .ph .wrap,.main.wrap,.foot .wrap,.visit-bar .wrap{width:calc(100% - 32px);max-width:none}
 }
 .dim{color:var(--dim)}
 .full{width:100%}
@@ -138,21 +138,21 @@ a.card{text-decoration:none}
   align-items:center
 }
 .foot-ico{
-  width:36px;
-  height:36px;
+  width:40px;
+  height:40px;
   border-radius:50%;
   display:inline-grid !important;
   place-items:center;
   color:#fff !important;
   text-decoration:none !important;
-  box-shadow:0 2px 6px rgba(15,23,42,.12);
+  box-shadow:0 2px 8px rgba(15,23,42,.14);
   transition:transform .15s ease,box-shadow .15s ease;
   flex-shrink:0;
   border:0;
   cursor:pointer
 }
 .foot-ico.hidden{display:none !important}
-.foot-ico svg{display:block;width:18px;height:18px;pointer-events:none}
+.foot-ico svg{display:block;width:20px;height:20px;pointer-events:none}
 .foot-ico:hover{
   transform:translateY(-2px);
   box-shadow:0 4px 12px rgba(15,23,42,.18)
@@ -160,14 +160,7 @@ a.card{text-decoration:none}
 .foot-ico-call{background:#16a34a !important}
 .foot-ico-zalo{background:#0068ff !important}
 .foot-ico-meta{background:#1877f2 !important}
-.foot-zalo-num{
-  margin-top:8px;
-  font-size:12.5px;
-  color:#0068ff;
-  font-weight:600;
-  letter-spacing:.02em
-}
-.foot-zalo-num.hidden{display:none}
+
 .foot-map-col{
   min-width:0;
   width:190px
@@ -175,7 +168,7 @@ a.card{text-decoration:none}
 .foot-map-col.hidden{display:none !important}
 .foot-map{
   width:100%;
-  height:2.5cm;
+  height:3cm;
   border-radius:10px;
   overflow:hidden;
   border:1px solid #d0d9e8;
@@ -228,7 +221,7 @@ a.card{text-decoration:none}
     width:100%;
     max-width:280px
   }
-  .foot-map{height:2.5cm}
+  .foot-map{height:3cm}
 }
 @media(max-width:520px){
   .foot-grid{grid-template-columns:1fr !important}
