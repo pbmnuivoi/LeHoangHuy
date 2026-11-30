@@ -11,6 +11,27 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function el(id) { return document.getElementById(id); }
+
+  // Công tắc nền tối cho giao diện, lưu lựa chọn trên thiết bị.
+  function initThemeToggle() {
+    var btn = el('themeToggle');
+    if (!btn) return;
+    var enabled = false;
+    try { enabled = localStorage.getItem('pbm_dark_mode') === '1'; } catch (e) {}
+    function applyTheme(on) {
+      document.body.classList.toggle('dark-mode', !!on);
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', on ? 'Tắt chế độ nền tối' : 'Bật chế độ nền tối');
+      var label = btn.querySelector('.theme-toggle-label');
+      if (label) label.textContent = on ? 'Nền sáng' : 'Nền tối';
+      try { localStorage.setItem('pbm_dark_mode', on ? '1' : '0'); } catch (e) {}
+    }
+    applyTheme(enabled);
+    btn.addEventListener('click', function () {
+      applyTheme(!document.body.classList.contains('dark-mode'));
+    });
+  }
+  initThemeToggle();
   function setHtml(sel, html) {
     var n = $(sel);
     if (!n) return;
