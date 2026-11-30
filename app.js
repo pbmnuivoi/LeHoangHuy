@@ -12,23 +12,29 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function el(id) { return document.getElementById(id); }
 
-  // Công tắc nền tối cho giao diện, lưu lựa chọn trên thiết bị.
+  // Công tắc giao diện sáng/tối. Dùng event delegation để nút vẫn hoạt động
+  // ổn định kể cả khi phần chân trang được dựng lại bởi các chức năng khác.
   function initThemeToggle() {
-    var btn = el('themeToggle');
-    if (!btn) return;
     var enabled = false;
     try { enabled = localStorage.getItem('pbm_dark_mode') === '1'; } catch (e) {}
-    function applyTheme(on) {
+    function syncTheme(on) {
       document.body.classList.toggle('dark-mode', !!on);
-      btn.setAttribute('aria-checked', on ? 'true' : 'false');
-      btn.setAttribute('aria-label', on ? 'Tắt chế độ nền tối' : 'Bật chế độ nền tối');
-      var label = btn.querySelector('.theme-toggle-label');
-      if (label) label.textContent = on ? 'Nền sáng' : 'Nền tối';
+      var btn = el('themeToggle');
+      if (btn) {
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        btn.setAttribute('aria-label', on ? 'Tắt chế độ nền tối' : 'Bật chế độ nền tối');
+        btn.setAttribute('title', on ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối');
+        var label = btn.querySelector('.theme-toggle-label');
+        if (label) label.textContent = on ? 'Nền sáng' : 'Nền tối';
+      }
       try { localStorage.setItem('pbm_dark_mode', on ? '1' : '0'); } catch (e) {}
     }
-    applyTheme(enabled);
-    btn.addEventListener('click', function () {
-      applyTheme(!document.body.classList.contains('dark-mode'));
+    syncTheme(enabled);
+    document.addEventListener('click', function (event) {
+      var btn = event.target && event.target.closest ? event.target.closest('#themeToggle') : null;
+      if (!btn) return;
+      event.preventDefault();
+      syncTheme(!document.body.classList.contains('dark-mode'));
     });
   }
   initThemeToggle();
@@ -3066,39 +3072,3 @@
           welcomeText: 'Không gian thông tin nhà trường.',
           address: '', phone: '', email: ''
         };
-        showPublic();
-      });
-    }
-
-    if (state.token) {
-      api('bootstrap').then(function (d) {
-        apply(d, true); showWork();
-      }).catch(function () {
-        sessionStorage.removeItem('school_token');
-        state.token = ''; state.user = null;
-        startPublic();
-      });
-    } else startPublic();
-  }
-
-  var lf = el('loginForm');
-  if (lf) lf.addEventListener('submit', onLogin);
-  on('btnLogin', 'click', openLogin);
-  on('btnCloseLogin', 'click', closeLogin);
-  on('overlayBg', 'click', closeLogin);
-  on('btnLogout', 'click', onLogout);
-  on('btnBackPublic', 'click', function () { showPublic(); });
-  on('pubHome', 'click', function (e) { e.preventDefault(); renderPublicHome(); });
-  on('pubBurger', 'click', function () {
-    var m = el('homeMnav'); if (m) m.classList.toggle('hidden');
-  });
-  on('sideToggle', 'click', function () {
-    var s = el('side'); if (s) s.classList.toggle('open');
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeLogin();
-  });
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
-})();
