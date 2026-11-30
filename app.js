@@ -1105,6 +1105,29 @@
         mapWrap.classList.add('hidden');
       }
     }
+
+    // Fallback: nếu có số trong dòng liên hệ mà phone config rỗng
+    if (icoZalo && icoZalo.classList.contains('hidden')) {
+      var contactEl = document.getElementById('fContact');
+      var contactTxt = contactEl ? (contactEl.textContent || '') : '';
+      var m = contactTxt.match(/(?:\+?84|0)\d[\d.\s-]{7,}/);
+      if (m) {
+        var zd = normalizePhoneDigits(m[0]);
+        if (zd) {
+          icoZalo.href = 'https://zalo.me/' + zd;
+          icoZalo.classList.remove('hidden');
+        }
+      }
+    }
+    if (icoCall && icoCall.classList.contains('hidden')) {
+      var contactEl2 = document.getElementById('fContact');
+      var contactTxt2 = contactEl2 ? (contactEl2.textContent || '') : '';
+      var m2 = contactTxt2.match(/(?:\+?84|0)\d[\d.\s-]{7,}/);
+      if (m2) {
+        icoCall.href = 'tel:' + digitsOnly(m2[0]);
+        icoCall.classList.remove('hidden');
+      }
+    }
   }
 
   var _visitTracked = false;
