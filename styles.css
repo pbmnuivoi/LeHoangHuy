@@ -112,13 +112,13 @@ a.card{text-decoration:none}
 .foot{
   border-top:1px solid #e2e8f0;
   background:#fff;
-  padding:22px 0 18px;
+  padding:18px 0 14px;
   font-size:13px;
-  min-height:220px;
+  min-height:0;
   box-sizing:border-box
 }
 .foot-grid{
-  margin-bottom:12px;
+  margin-bottom:4px;
   display:grid !important;
   grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,1.1fr) 190px !important;
   gap:16px 20px;
