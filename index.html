@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#1e4a8c">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%231e4a8c%27/%3E%3Cpath d=%27M50 15 10 40 50 65 90 40Z M10 57 50 82 90 57%27 fill=%27none%27 stroke=%27white%27 stroke-width=%278%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
   <title>Cổng thông tin trường học</title>
-  <link rel="stylesheet" href="styles.css?v=20261131b">
+  <link rel="stylesheet" href="styles.css?v=20261201a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -81,7 +81,13 @@
     </footer>
     <div class="visit-bar" id="visitBar">
       <div class="wrap visit-inner">
-        <span>Lượt truy cập <strong id="visitCount">—</strong></span>
+        <div class="visit-tools">
+          <span>Lượt truy cập <strong id="visitCount">—</strong></span>
+          <button type="button" class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Bật chế độ nền tối" title="Bật/tắt chế độ nền tối">
+            <span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span>
+            <span class="theme-toggle-label">Nền tối</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -140,7 +146,7 @@
 
   <div class="toast" id="toast" role="status"></div>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="config.js?v=20261131b"></script>
-  <script src="app.js?v=20261131b"></script>
+  <script src="config.js?v=20261201a"></script>
+  <script src="app.js?v=20261201a"></script>
 </body>
 </html>
