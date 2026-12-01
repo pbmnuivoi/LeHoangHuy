@@ -1796,7 +1796,7 @@ body.dark-mode .visit-bar { position: relative; z-index: 5; }
   .ph-inner .brand{flex:0 1 235px;width:235px;max-width:235px;min-width:0;gap:8px}
   .ph-inner .brand > span:last-child{display:block;flex:1 1 0;width:0;min-width:0;max-width:100%}
   .ph-inner .brand strong{display:block!important;width:100%;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;word-break:normal;line-height:1.2;font-size:13px}
-  .ph-inner .brand small{display:block!important;width:100%;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;font-size:10px;line-height:1.25}
+  .ph-inner .brand small{display:none!important}
   .ph-inner .brand-ico{width:38px;height:38px;flex:0 0 38px}
   .contact-grid b{font-size:12px}
   .contact-grid p,.contact-grid span,.contact-grid a{font-size:12px;line-height:1.45}
@@ -1815,3 +1815,28 @@ body.dark-mode .ph-mnav button:hover,
 body.dark-mode .side-nav button:hover{
   color:#ffffff !important;
 }
+
+/* Dark mode: submenu có nền tối đồng bộ, chữ sáng dễ đọc */
+body.dark-mode #homeNav .nav-drop-menu,
+body.dark-mode #homeNav .nav-drop.nested > .nav-drop-menu,
+body.dark-mode #homeMnav .nav-drop-menu,
+body.dark-mode #homeMnav .nav-drop.nested > .nav-drop-menu {
+  background:#172438 !important;
+  border:1px solid #34465f !important;
+  box-shadow:0 16px 36px rgba(0,0,0,.35) !important;
+}
+body.dark-mode #homeNav .nav-sub,
+body.dark-mode #homeMnav .nav-sub,
+body.dark-mode #homeNav .nav-sub .nav-label,
+body.dark-mode #homeMnav .nav-sub .nav-label {
+  color:#f1f5f9 !important;
+}
+body.dark-mode #homeNav .nav-sub:hover,
+body.dark-mode #homeMnav .nav-sub:hover,
+body.dark-mode #homeNav .nav-drop.nested > .nav-drop-btn:hover,
+body.dark-mode #homeMnav .nav-drop.nested > .nav-drop-btn:hover {
+  background:#2b405c !important;
+  color:#ffffff !important;
+}
+body.dark-mode #homeNav .nav-sub-dot,
+body.dark-mode #homeMnav .nav-sub-dot { background:#7892b5 !important; }
