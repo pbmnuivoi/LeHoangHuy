@@ -1840,3 +1840,49 @@ body.dark-mode #homeMnav .nav-drop.nested > .nav-drop-btn:hover {
 }
 body.dark-mode #homeNav .nav-sub-dot,
 body.dark-mode #homeMnav .nav-sub-dot { background:#7892b5 !important; }
+
+
+/* Fix header slogan: show on desktop, hide only on mobile */
+@media (min-width:521px){
+  .ph .brand small, .ph-inner .brand small, #pubSubtitle{display:block !important;visibility:visible !important;opacity:1 !important;}
+  .ph-inner .brand{max-width:320px !important;flex:0 1 320px !important;}
+  .ph .brand > span:last-child{min-width:0;max-width:100%;}
+}
+@media (max-width:520px){
+  .ph .brand small, .ph-inner .brand small, #pubSubtitle{display:none !important;visibility:hidden !important;}
+}
+
+/* Dark mode: readable hover states for all dropdown levels and search input */
+body.dark-mode #homeNav .nav-drop-menu,
+body.dark-mode #homeNav .nav-drop-menu *,
+body.dark-mode #homeMnav .nav-drop-menu,
+body.dark-mode #homeMnav .nav-drop-menu *{
+  background-color:transparent;
+}
+body.dark-mode #homeNav .nav-drop-menu,
+body.dark-mode #homeMnav .nav-drop-menu{background:#172438 !important;}
+body.dark-mode #homeNav .nav-drop-menu a,
+body.dark-mode #homeNav .nav-drop-menu button,
+body.dark-mode #homeNav .nav-drop-menu .nav-label,
+body.dark-mode #homeMnav .nav-drop-menu a,
+body.dark-mode #homeMnav .nav-drop-menu button,
+body.dark-mode #homeMnav .nav-drop-menu .nav-label,
+body.dark-mode #homeNav .nav-sub,
+body.dark-mode #homeMnav .nav-sub{
+  color:#f8fafc !important;
+}
+body.dark-mode #homeNav .nav-drop-menu a:hover,
+body.dark-mode #homeNav .nav-drop-menu button:hover,
+body.dark-mode #homeNav .nav-drop-menu .nav-sub:hover,
+body.dark-mode #homeMnav .nav-drop-menu a:hover,
+body.dark-mode #homeMnav .nav-drop-menu button:hover,
+body.dark-mode #homeMnav .nav-drop-menu .nav-sub:hover{
+  background:#344b6b !important;color:#ffffff !important;
+}
+body.dark-mode .menu-search-panel .menu-post-search{background:#101b2d !important;border-color:#52647d !important;}
+body.dark-mode .menu-search-panel .menu-post-search input,
+body.dark-mode #menuPostSearch,
+body.dark-mode .menu-post-search input{color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;background:transparent !important;caret-color:#ffffff !important;}
+body.dark-mode .menu-search-panel .menu-post-search input::placeholder,
+body.dark-mode #menuPostSearch::placeholder{color:#cbd5e1 !important;opacity:1 !important;}
+body.dark-mode .menu-search-panel .menu-post-search button{background:#263951 !important;color:#ffffff !important;}
