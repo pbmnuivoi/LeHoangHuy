@@ -1154,7 +1154,12 @@
     var phone = String(cfg.phone || cfg.hotline || '').trim();
     var zalo = String(cfg.zalo || cfg.zaloPhone || cfg.zaloUrl || phone || '').trim();
     var fb = String(cfg.messenger || cfg.facebook || cfg.facebookUrl || cfg.meta || cfg.fanpage || '').trim();
-    var addr = String(cfg.address || '').trim();
+    // Google Maps dùng tọa độ do quản trị viên nhập, không suy ra từ địa chỉ.
+    var mapLat = String(cfg.mapLat || '').trim();
+    var mapLng = String(cfg.mapLng || '').trim();
+    var latNum = Number(mapLat);
+    var lngNum = Number(mapLng);
+    var hasMapCoords = mapLat !== '' && mapLng !== '' && isFinite(latNum) && isFinite(lngNum) && latNum >= -90 && latNum <= 90 && lngNum >= -180 && lngNum <= 180;
 
     var icoCall = document.getElementById('icoCall');
     var icoZalo = document.getElementById('icoZalo');
@@ -1229,8 +1234,8 @@
     }
 
     if (mapWrap && mapFrame) {
-      if (addr) {
-        var q = encodeURIComponent(addr);
+      if (hasMapCoords) {
+        var q = encodeURIComponent(latNum + ',' + lngNum);
         mapFrame.src = 'https://maps.google.com/maps?q=' + q + '&z=16&output=embed';
         mapWrap.classList.remove('hidden');
       } else {
@@ -2878,6 +2883,9 @@
       field('Tiêu đề cột Hệ thống ở chân trang', 'footerSystemTitle', c.footerSystemTitle || 'Hệ thống') +
       field('Mô tả cột Hệ thống ở chân trang', 'footerSystemText', c.footerSystemText || 'Cổng thông tin · Nội bộ nhà trường') +
       field('Địa chỉ', 'address', c.address) +
+      field('Vĩ độ bản đồ (Latitude)', 'mapLat', c.mapLat || '', 'text') +
+      field('Kinh độ bản đồ (Longitude)', 'mapLng', c.mapLng || '', 'text') +
+      '<p class="config-field-help span2">Nhập tọa độ Google Maps dạng số thập phân, ví dụ: 10.3867 và 105.4356. Bản đồ chỉ lấy theo hai tọa độ này, không dò theo địa chỉ.</p>' +
       field('Điện thoại', 'phone', c.phone) +
       field('Email', 'email', c.email) +
       field('Zalo (số điện thoại)', 'zalo', c.zalo || c.zaloPhone || '') +
@@ -2936,7 +2944,7 @@
       e.preventDefault();
       var fd = new FormData(e.target);
       var config = {};
-      ['schoolName','logoUrl','headerSubtitle','footerSystemTitle','footerSystemText','address','phone','email','zalo','facebook','welcomeTitle','welcomeText','introHtml',
+      ['schoolName','logoUrl','headerSubtitle','footerSystemTitle','footerSystemText','address','mapLat','mapLng','phone','email','zalo','facebook','welcomeTitle','welcomeText','introHtml',
         'homeAppsLimit','galleryCount','homeNewsLimit','homeNoticeLimit','menuPostLimit','homePostLimit','driveFolderId','bannerUrl',
         'homeOrderIntro','homeOrderApps','homeOrderGallery','homeOrderNews','homeOrderNotice','homeOrderContact'
       ].forEach(function (k) { if (fd.has(k)) config[k] = fd.get(k); });
