@@ -39,8 +39,9 @@ a{color:var(--p);text-decoration:none}
 .brand{display:flex;align-items:center;gap:12px;color:inherit;min-width:0}
 .brand-ico{width:44px;height:44px;border-radius:12px;background:var(--p);color:#fff;display:grid;place-items:center;flex-shrink:0}
 .brand-ico.sm{width:32px;height:32px;border-radius:9px}
-.brand strong{display:block;font-size:15px;line-height:1.25;font-weight:800}
-.brand small{font-size:12.5px;color:var(--dim);line-height:1.35}
+.brand strong{display:block;font-size:15px;line-height:1.25;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font-size:12.5px;color:var(--dim);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.brand > span:last-child{min-width:0;max-width:100%}
 .ph-nav{
   display:flex;
   flex:1 1 auto;
@@ -899,7 +900,8 @@ button.is-loading::after {
 .media-embed-frame{display:block;width:100%;min-height:640px;height:720px;border:0;background:#fff}
 /* Google Forms: khung linh hoạt và đường dẫn dự phòng cho Safari/iPhone */
 .media-form{background:var(--card,#fff)}
-.media-form .media-embed-head a,.form-open-link{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:9px;background:var(--p,#2563eb);color:#fff!important;font-weight:700;text-decoration:none!important;white-space:nowrap}
+.media-form .media-embed-head a,.form-open-link{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border:0;border-radius:9px;background:var(--p,#2563eb);color:#fff!important;font-weight:700;text-decoration:none!important;white-space:nowrap;cursor:pointer}
+.form-open-link{margin:8px 0}
 .media-form-frame{height:780px;min-height:620px;background:#fff}
 .media-form-note{margin:0;padding:10px 14px;font-size:13px;line-height:1.5;color:var(--muted,#64748b);background:var(--soft,#f1f5f9)}
 @media(max-width:600px){.media-form .media-embed-head{align-items:flex-start;flex-direction:column}.media-form .media-embed-head .form-open-link{width:100%;box-sizing:border-box}.media-form-frame{height:760px;min-height:560px}}
