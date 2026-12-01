@@ -208,7 +208,7 @@ a.card{text-decoration:none}
 .foot-map-col.hidden{display:none !important}
 .foot-map{
   width:100%;
-  height:3cm;
+  height:3.3cm;
   border-radius:10px;
   overflow:hidden;
   border:1px solid #d0d9e8;
@@ -261,7 +261,7 @@ a.card{text-decoration:none}
     width:100%;
     max-width:280px
   }
-  .foot-map{height:3cm}
+  .foot-map{height:3.3cm}
 }
 @media(max-width:520px){
   .foot-grid{grid-template-columns:1fr !important}
@@ -1791,12 +1791,12 @@ body.dark-mode .visit-bar { position: relative; z-index: 5; }
 @media(max-width:600px){.media-url-entry{flex-direction:column}.media-url-entry .btn{width:100%;justify-content:center}}
 
 
-/* Header mobile: giữ tên trường và slogan hiển thị nhiều dòng, không ép header rộng ra */
+/* Header mobile: tên trường tự xuống dòng, giữ nguyên bề rộng header */
 @media(max-width:520px){
-  .ph-inner .brand{flex:0 1 235px;max-width:235px;min-width:0;gap:8px}
-  .ph-inner .brand > span:last-child{min-width:0;max-width:100%}
-  .ph-inner .brand strong{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;font-size:13px}
-  .ph-inner .brand small{display:block;white-space:normal;overflow:visible;text-overflow:clip;font-size:10px;line-height:1.25;max-width:100%}
+  .ph-inner .brand{flex:0 1 235px;width:235px;max-width:235px;min-width:0;gap:8px}
+  .ph-inner .brand > span:last-child{display:block;flex:1 1 0;width:0;min-width:0;max-width:100%}
+  .ph-inner .brand strong{display:block!important;width:100%;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;word-break:normal;line-height:1.2;font-size:13px}
+  .ph-inner .brand small{display:block!important;width:100%;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;font-size:10px;line-height:1.25}
   .ph-inner .brand-ico{width:38px;height:38px;flex:0 0 38px}
   .contact-grid b{font-size:12px}
   .contact-grid p,.contact-grid span,.contact-grid a{font-size:12px;line-height:1.45}
