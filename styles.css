@@ -1786,3 +1786,9 @@ body.dark-mode .visit-bar { position: relative; z-index: 5; }
 .media-url-entry input{flex:1 1 260px;min-width:0;width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line,#cbd5e1);border-radius:9px;background:var(--card,#fff);color:var(--ink,#0f172a);font:inherit}
 .media-url-entry input:focus{outline:2px solid rgba(59,130,246,.22);border-color:#3b82f6}
 @media(max-width:600px){.media-url-entry{flex-direction:column}.media-url-entry .btn{width:100%;justify-content:center}}
+
+
+/* Dieu chinh nhe theo yeu cau: mo rong header mot chut, giam chu lien he tren dien thoai */
+.ph-inner .brand{max-width:300px}
+@media(max-width:900px){.ph-inner .brand{max-width:300px}}
+@media(max-width:520px){.contact-grid b{font-size:12px}.contact-grid p,.contact-grid span,.contact-grid a{font-size:12px;line-height:1.45}}
