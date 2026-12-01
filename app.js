@@ -653,9 +653,7 @@
       formOpen = formOpen.replace(/[?&]embedded=true(?:&|$)/i, '').replace(/[?&]$/, '');
       formOpen = formOpen.replace(/\/(?:edit|viewform)(?:\?.*)?$/i, '/viewform');
       if (!/\/viewform(?:[?#]|$)/i.test(formOpen)) formOpen = formOpen.replace(/\/$/, '') + '/viewform';
-      return '<div class="media-embed-wrap media-form" data-form-url="' + esc(formOpen) + '">' +
-        '<a class="form-open-link" href="' + esc(formOpen) + '" target="_blank" rel="noopener noreferrer">Open Tab ↗</a>' +
-        '</div>';
+      return '<a class="form-open-link" href="' + esc(formOpen) + '" target="_blank" rel="noopener noreferrer">Open Tab ↗</a>';
     }
 
     // PDF trên Google Drive phải dùng /preview; tuyệt đối không dùng URL lh3
