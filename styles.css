@@ -14,12 +14,15 @@ a{color:var(--p);text-decoration:none}
 .hidden{display:none!important}
 .wrap{width:min(1100px,calc(100% - 32px));margin-inline:auto}
 /* Nội dung chính ~85% màn hình; header/footer vẫn full */
-.ph .wrap,.main.wrap,.foot .wrap,.visit-bar .wrap{
+.ph .wrap,.main.wrap,.visit-bar .wrap{
   width:min(1500px,90vw);
   max-width:90vw
 }
+/* Footer giữ chiều rộng gọn như bố cục ban đầu */
+.foot .wrap{width:min(1100px,calc(100% - 32px));max-width:1100px}
 @media(max-width:640px){
-  .ph .wrap,.main.wrap,.foot .wrap,.visit-bar .wrap{width:calc(100% - 32px);max-width:none}
+  .ph .wrap,.main.wrap,.visit-bar .wrap{width:calc(100% - 32px);max-width:none}
+  .foot .wrap{width:calc(100% - 32px);max-width:1100px}
 }
 .dim{color:var(--dim)}
 .full{width:100%}
@@ -378,7 +381,7 @@ a.card{text-decoration:none}
   .form{grid-template-columns:1fr}
   .sk-row{grid-template-columns:1fr}
 }
-@media(max-width:520px){.grid{grid-template-columns:1fr}.brand small{display:none}.hero{padding:24px 18px}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.hero{padding:24px 18px}}
 
 /* Homepage polish */
 .hero{position:relative;overflow:hidden}
@@ -421,7 +424,7 @@ a.card{text-decoration:none}
   .post-grid{grid-template-columns:1fr 1fr}
   .contact-grid{grid-template-columns:1fr 1fr}
 }
-@media(max-width:520px){.grid{grid-template-columns:1fr}.brand small{display:none}.hero{padding:24px 18px}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.hero{padding:24px 18px}}
 .logo-img{width:100%;height:100%;object-fit:contain;border-radius:10px;display:block}
 .brand-ico{overflow:hidden}
 .img-list{display:grid;gap:8px;margin-top:8px}
@@ -1788,7 +1791,13 @@ body.dark-mode .visit-bar { position: relative; z-index: 5; }
 @media(max-width:600px){.media-url-entry{flex-direction:column}.media-url-entry .btn{width:100%;justify-content:center}}
 
 
-/* Dieu chinh nhe theo yeu cau: mo rong header mot chut, giam chu lien he tren dien thoai */
-.ph-inner .brand{max-width:300px}
-@media(max-width:900px){.ph-inner .brand{max-width:300px}}
-@media(max-width:520px){.contact-grid b{font-size:12px}.contact-grid p,.contact-grid span,.contact-grid a{font-size:12px;line-height:1.45}}
+/* Header mobile: giữ tên trường và slogan hiển thị nhiều dòng, không ép header rộng ra */
+@media(max-width:520px){
+  .ph-inner .brand{flex:0 1 235px;max-width:235px;min-width:0;gap:8px}
+  .ph-inner .brand > span:last-child{min-width:0;max-width:100%}
+  .ph-inner .brand strong{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;font-size:13px}
+  .ph-inner .brand small{display:block;white-space:normal;overflow:visible;text-overflow:clip;font-size:10px;line-height:1.25;max-width:100%}
+  .ph-inner .brand-ico{width:38px;height:38px;flex:0 0 38px}
+  .contact-grid b{font-size:12px}
+  .contact-grid p,.contact-grid span,.contact-grid a{font-size:12px;line-height:1.45}
+}
