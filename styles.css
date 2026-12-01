@@ -1801,3 +1801,17 @@ body.dark-mode .visit-bar { position: relative; z-index: 5; }
   .contact-grid b{font-size:12px}
   .contact-grid p,.contact-grid span,.contact-grid a{font-size:12px;line-height:1.45}
 }
+
+
+/* Dieu chinh nho theo yeu cau: footer thap hon 0.4cm, mau chu menu ro hon trong Dark mode */
+.foot{padding-bottom:calc(16px + 0.1cm) !important;}
+body.dark-mode .ph-nav button,
+body.dark-mode .ph-mnav button,
+body.dark-mode .side-nav button{
+  color:#f8fafc !important;
+}
+body.dark-mode .ph-nav button:hover,
+body.dark-mode .ph-mnav button:hover,
+body.dark-mode .side-nav button:hover{
+  color:#ffffff !important;
+}
