@@ -1886,3 +1886,53 @@ body.dark-mode .menu-post-search input{color:#ffffff !important;-webkit-text-fil
 body.dark-mode .menu-search-panel .menu-post-search input::placeholder,
 body.dark-mode #menuPostSearch::placeholder{color:#cbd5e1 !important;opacity:1 !important;}
 body.dark-mode .menu-search-panel .menu-post-search button{background:#263951 !important;color:#ffffff !important;}
+
+
+/* FINAL TUNE: dark-mode level-1 menu hover/active + desktop school slogan width */
+@media (min-width:521px){
+  .ph-inner .brand{
+    width:396px !important;
+    max-width:396px !important;
+    flex:0 1 396px !important;
+  }
+  .ph-inner .brand > span:last-child{
+    min-width:0 !important;
+    max-width:100% !important;
+    flex:1 1 auto !important;
+  }
+  .ph-inner .brand small{
+    display:block !important;
+    max-width:100% !important;
+    white-space:normal !important;
+    overflow:visible !important;
+    text-overflow:clip !important;
+  }
+}
+/* Level-1 menu buttons: override legacy white hover/selected backgrounds in dark mode */
+body.dark-mode #homeNav > .nav-item:hover,
+body.dark-mode #homeNav .nav-item:hover,
+body.dark-mode #homeNav .nav-drop > .nav-drop-btn:hover,
+body.dark-mode #homeNav .nav-drop > .nav-drop-btn:focus,
+body.dark-mode #homeNav .nav-drop > .nav-drop-btn[aria-expanded="true"],
+body.dark-mode #homeNav .nav-item.active,
+body.dark-mode #homeNav .nav-item[aria-current="page"],
+body.dark-mode #homeMnav .nav-item:hover,
+body.dark-mode #homeMnav .nav-drop > .nav-drop-btn:hover,
+body.dark-mode #homeMnav .nav-drop > .nav-drop-btn:focus,
+body.dark-mode #homeMnav .nav-drop > .nav-drop-btn[aria-expanded="true"],
+body.dark-mode #homeMnav .nav-item.active{
+  background:#263951 !important;
+  color:#ffffff !important;
+}
+body.dark-mode #homeNav .nav-item,
+body.dark-mode #homeNav .nav-drop > .nav-drop-btn,
+body.dark-mode #homeMnav .nav-item,
+body.dark-mode #homeMnav .nav-drop > .nav-drop-btn{
+  color:#f8fafc !important;
+}
+body.dark-mode #homeNav .nav-item:hover *,
+body.dark-mode #homeNav .nav-drop > .nav-drop-btn:hover *,
+body.dark-mode #homeMnav .nav-item:hover *,
+body.dark-mode #homeMnav .nav-drop > .nav-drop-btn:hover *{
+  color:#ffffff !important;
+}
