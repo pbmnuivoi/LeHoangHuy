@@ -565,7 +565,7 @@
     return list;
   }
 
-  // Thử lần lượt các URL dự phòng; hết mới gắn no-img
+  // Thử lần lượt các URL dự phòng; hết mới gắn no-img (hiện chữ tiêu đề)
   window.__thumbFb = function (img) {
     if (!img) return;
     var raw = img.getAttribute('data-fbs') || '';
@@ -577,7 +577,10 @@
       return;
     }
     img.style.display = 'none';
-    if (img.parentNode) img.parentNode.classList.add('no-img');
+    if (img.parentNode) {
+      img.parentNode.classList.add('no-img');
+      img.parentNode.classList.add('has-text');
+    }
   };
 
   function imgTag(src, extraClass) {
@@ -1049,11 +1052,25 @@
       var mImg = String(p.contentHtml).match(/src=["'](https?:[^"']+)["']/i);
       if (mImg) thumbSrc = mImg[1];
     }
-    var thumb = thumbSrc
-      ? '<div class="post-thumb">' + imgTag(thumbSrc) + '</div>'
-      : '<div class="post-thumb no-img"></div>';
+    var cat = p.category || 'Thông báo';
+    var title = String(p.title || 'Không tiêu đề');
+    var shortTitle = title.length > 72 ? title.slice(0, 70) + '…' : title;
+    var thumb;
+    if (thumbSrc) {
+      // Có URL ảnh: thử load; lỗi sẽ chuyển no-img qua onerror
+      thumb = '<div class="post-thumb">' + imgTag(thumbSrc) +
+        '<div class="post-thumb-fallback" aria-hidden="true">' +
+        '<span class="post-thumb-cat">' + esc(cat) + '</span>' +
+        '<span class="post-thumb-title">' + esc(shortTitle) + '</span></div></div>';
+    } else {
+      // Không có ảnh: hiện chữ trong khung để nhận diện bài
+      thumb = '<div class="post-thumb no-img has-text">' +
+        '<div class="post-thumb-fallback">' +
+        '<span class="post-thumb-cat">' + esc(cat) + '</span>' +
+        '<span class="post-thumb-title">' + esc(shortTitle) + '</span></div></div>';
+    }
     return '<article class="post" data-post="' + esc(p.postId) + '">' + thumb +
-      '<div class="post-body"><span class="tag">' + esc(p.category || 'Thông báo') + '</span>' +
+      '<div class="post-body"><span class="tag">' + esc(cat) + '</span>' +
       '<h3>' + esc(p.title) + '</h3><p>' + esc(p.summary || '') + '</p></div></article>';
   }
 
