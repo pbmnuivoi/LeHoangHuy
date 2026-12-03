@@ -143,6 +143,36 @@
     isAdmin: false, mode: 'public'
   };
 
+  /* ===== Cache trang chủ (localStorage) — hiện ngay, cập nhật ngầm ===== */
+  var PUBLIC_CACHE_KEY = 'pbm_public_cache_v1';
+
+  function loadPublicCache() {
+    try {
+      var raw = localStorage.getItem(PUBLIC_CACHE_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!obj || !obj.data) return null;
+      return obj.data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function savePublicCache(data) {
+    try {
+      localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify({
+        ts: Date.now(),
+        data: {
+          config: data.config || {},
+          menus: data.menus || [],
+          apps: data.apps || [],
+          posts: data.posts || [],
+          categories: data.categories || []
+        }
+      }));
+    } catch (e) {}
+  }
+
   // Lucide Icons: lưu tên icon dạng kebab-case trong Google Sheets.
   function icon(n) {
     var name = String(n || 'link').trim().toLowerCase();
@@ -444,13 +474,17 @@
   }
 
   function apply(d, withUser) {
-    state.config = d.config || {};
+    state.config = d.config || state.config || {};
     state.menus = (d.menus || []).filter(function (m) { return String(m.status) !== 'OFF'; });
     state.apps = dedupe(d.apps || []);
     state.posts = d.posts || [];
     state.categories = d.categories || defaultCategories();
-    state.isAdmin = !!d.isAdmin;
-    if (withUser) state.user = d.user || null;
+    // Chỉ cập nhật user/isAdmin khi có phiên đăng nhập (withUser = true)
+    // Tránh mất quyền admin khi quay về trang công khai
+    if (withUser) {
+      state.user = d.user || null;
+      state.isAdmin = !!d.isAdmin;
+    }
   }
 
   function defaultCategories() {
@@ -1107,26 +1141,25 @@
   function showPublic() {
     state.mode = 'public';
     show('#publicApp'); hide('#workApp');
-    // Lấy dữ liệu public; nếu đang bảo trì thì không render nội dung thường
+
+    // Hiện ngay — ưu tiên dữ liệu đang có / cache, không bao giờ chờ API
+    if (!(state.posts && state.posts.length) && !(state.config && state.config.schoolName)) {
+      var cached = loadPublicCache();
+      if (cached) apply(cached, false);
+    }
+    if (isMaintenance(state.config)) {
+      renderMaintenanceScreen(state.config);
+    } else {
+      clearMaintenanceChrome();
+      paintPublicShell();
+      renderPublicHome();
+    }
+
+    // Cập nhật ngầm (không đụng state.user / state.isAdmin)
     api('publicBootstrap', {}).then(function (d) {
       if (state.mode !== 'public') return;
-      state.config = d.config || state.config;
-      if (isMaintenance(state.config)) {
-        state.menus = [];
-        state.apps = [];
-        state.categories = [];
-        state.posts = [];
-        renderMaintenanceScreen(state.config);
-        return;
-      }
-      clearMaintenanceChrome();
-      state.menus = d.menus || state.menus;
-      state.apps = d.apps || state.apps;
-      state.categories = d.categories || state.categories;
-      state.posts = d.posts || [];
-      paintPublicShell();
-      renderPublicHome();
-    }).catch(function () {
+      apply(d, false);
+      savePublicCache(d);
       if (isMaintenance(state.config)) {
         renderMaintenanceScreen(state.config);
         return;
@@ -1134,7 +1167,7 @@
       clearMaintenanceChrome();
       paintPublicShell();
       renderPublicHome();
-    });
+    }).catch(function () {});
   }
 
   function digitsOnly(s) {
@@ -1493,24 +1526,29 @@
       var st = String(p.status || 'PUBLISHED').toUpperCase();
       return st === 'PUBLISHED' || st === '';
     });
-    // Tin mới nhất chỉ nhận bài thuộc 3 nhóm nội dung được phép:
-    // Tin tức, Thông báo, Hoạt động. Không lấy bài từ các menu/danh mục khác.
+    // Tin mới nhất: Tin tức / Thông báo / Hoạt động (khớp gần đúng, không bắt đúng từng chữ)
     function normalizeHomeCategory(value) {
       return String(value || '').toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
     }
-    var allowedHomeCategories = {
-      'tin tuc': true,
-      'thong bao': true,
-      'hoat dong': true
-    };
-    var news = posts.filter(function (p) {
-      return !!allowedHomeCategories[normalizeHomeCategory(p.category)];
-    });
-    var notices = posts.filter(function (p) {
-      return normalizeHomeCategory(p.category) === 'thong bao';
-    });
+    function isNewsCategory(cat) {
+      var n = normalizeHomeCategory(cat);
+      return n.indexOf('tin tuc') >= 0 || n.indexOf('thong bao') >= 0 || n.indexOf('hoat dong') >= 0
+        || n === 'tin' || n === 'news' || n === 'notice' || n === '';
+    }
+    function isNoticeCategory(cat) {
+      var n = normalizeHomeCategory(cat);
+      return n.indexOf('thong bao') >= 0 || n === 'notice' || n === 'tb';
+    }
+    var news = posts.filter(function (p) { return isNewsCategory(p.category); });
+    var notices = posts.filter(function (p) { return isNoticeCategory(p.category); });
+    // Nếu sau khi lọc vẫn trống mà vẫn còn bài → hiện tất cả bài mới (tránh mất tin)
+    if (!news.length && posts.length) news = posts.slice();
+    if (!notices.length && posts.length) {
+      notices = posts.filter(function (p) { return isNoticeCategory(p.category); });
+      if (!notices.length) notices = posts.slice(0, 5);
+    }
 
     var maxApps = cfgNum('homeAppsLimit', 12);
     var maxGal = cfgNum('galleryCount', 4);
@@ -3098,31 +3136,52 @@
 
   function boot() {
     hide('#overlay');
-    // Hiện khung trang chủ ngay (tránh chờ API lâu)
     show('#publicApp');
     hide('#workApp');
-    setHtml('#publicMain',
-      '<section class="hero"><div class="hero-content"><div class="badge">Đang tải…</div>' +
-      '<h1>Cổng thông tin trường học</h1><p class="dim">Đang lấy dữ liệu…</p></div></section>');
+    state.mode = 'public';
+
+    // LUÔN hiện trang chủ ngay — không bao giờ hiện "Đang lấy dữ liệu…"
+    var cached = loadPublicCache();
+    if (cached) {
+      apply(cached, false);
+    } else {
+      // Chưa có cache: dùng cấu hình mặc định để render khung trang đầy đủ ngay
+      state.config = {
+        schoolName: 'Cổng thông tin trường học',
+        welcomeTitle: 'Cổng thông tin trường học',
+        welcomeText: 'Không gian thông tin và tiện ích nhà trường.',
+        address: '', phone: '', email: '',
+        showIntro: 'true', showApps: 'true', showGallery: 'true',
+        showNews: 'true', showNotice: 'true', showContact: 'true'
+      };
+      state.posts = [];
+      state.apps = [];
+      state.menus = [];
+      state.categories = defaultCategories();
+    }
+    if (isMaintenance(state.config)) {
+      renderMaintenanceScreen(state.config);
+    } else {
+      clearMaintenanceChrome();
+      paintPublicShell();
+      renderPublicHome();
+    }
 
     function startPublic() {
+      // API chạy ngầm → khi có dữ liệu thì cập nhật lại giao diện
       api('publicBootstrap', {}).then(function (d) {
         apply(d, false);
+        savePublicCache(d);
+        if (state.mode !== 'public') return;
         if (isMaintenance(state.config)) {
-          state.mode = 'public';
           renderMaintenanceScreen(state.config);
         } else {
-          showPublic();
+          clearMaintenanceChrome();
+          paintPublicShell();
+          renderPublicHome();
         }
       }).catch(function (e) {
         console.warn(e.message);
-        state.config = {
-          schoolName: 'Cổng thông tin trường học',
-          welcomeTitle: 'Cổng thông tin trường học',
-          welcomeText: 'Không gian thông tin nhà trường.',
-          address: '', phone: '', email: ''
-        };
-        showPublic();
       });
     }
 
@@ -3131,7 +3190,7 @@
         apply(d, true); showWork();
       }).catch(function () {
         sessionStorage.removeItem('school_token');
-        state.token = ''; state.user = null;
+        state.token = ''; state.user = null; state.isAdmin = false;
         startPublic();
       });
     } else startPublic();
