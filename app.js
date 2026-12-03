@@ -591,6 +591,7 @@
     var cls = extraClass ? (' class="' + extraClass + '"') : '';
     var fb = rest.length ? ' data-fbs="' + esc(rest.join('|')) + '"' : '';
     return '<img' + cls + ' src="' + esc(primary) + '" alt="" loading="lazy" decoding="async"' + fb +
+      ' onload="this.classList.add(\'is-loaded\')"' +
       ' onerror="window.__thumbFb&&window.__thumbFb(this)">';
   }
 
@@ -1306,45 +1307,34 @@
 
   var _visitTracked = false;
   function trackVisit() {
-    var el = document.getElementById('visitCount');
-    if (!el) return;
+    var elCount = document.getElementById('visitCount');
+    if (!elCount) return;
 
     function setCount(n) {
       var num = Number(n);
-      if (!isFinite(num) || num < 0) num = 0;
-      el.textContent = num.toLocaleString('vi-VN');
+      if (!isFinite(num) || num < 0) return; // không ghi đè bằng số xấu
+      elCount.textContent = num.toLocaleString('vi-VN');
+      try { localStorage.setItem('pbm_visit_total', String(num)); } catch (e) {}
     }
 
-    // Ưu tiên API (GAS) nếu có; không thì dùng localStorage + session
-    if (!_visitTracked) {
-      _visitTracked = true;
-      api('publicVisit', {}).then(function (d) {
-        if (d && (d.count != null || d.visits != null)) {
-          setCount(d.count != null ? d.count : d.visits);
-          return;
-        }
-        throw new Error('no count');
-      }).catch(function () {
-        try {
-          var key = 'pbm_visit_total';
-          var sess = 'pbm_visit_sess';
-          var total = parseInt(localStorage.getItem(key) || '0', 10) || 0;
-          if (!sessionStorage.getItem(sess)) {
-            total += 1;
-            localStorage.setItem(key, String(total));
-            sessionStorage.setItem(sess, '1');
-          }
-          setCount(total);
-        } catch (e) {
-          setCount(1);
-        }
-      });
-    } else {
-      try {
-        var t = parseInt(localStorage.getItem('pbm_visit_total') || '0', 10) || 0;
-        if (t) setCount(t);
-      } catch (e) {}
+    // Hiện ngay số đã biết (config / localStorage) — tránh nhảy về 1
+    var known = Number(state.config && state.config.visitCount);
+    if (!isFinite(known) || known <= 0) {
+      try { known = parseInt(localStorage.getItem('pbm_visit_total') || '0', 10) || 0; } catch (e) { known = 0; }
     }
+    if (known > 0) setCount(known);
+
+    if (_visitTracked) return;
+    _visitTracked = true;
+
+    api('publicVisit', {}).then(function (d) {
+      if (d && (d.count != null || d.visits != null)) {
+        var c = Number(d.count != null ? d.count : d.visits);
+        if (isFinite(c) && c > 0) setCount(c);
+      }
+    }).catch(function () {
+      // Giữ số đang hiện, không set = 1
+    });
   }
 
   function updatePublicAuthButton() {
@@ -1354,6 +1344,16 @@
     if (token) state.token = token;
 
     function goWork() {
+      // Đã có phiên trong memory → vào workspace NGAY, refresh ngầm
+      if (state.token && state.user) {
+        showWork();
+        api('bootstrap').then(function (d) {
+          apply(d, true);
+          updatePublicAuthButton();
+          if (state.mode === 'work') showWork();
+        }).catch(function () {});
+        return;
+      }
       api('bootstrap').then(function (d) {
         apply(d, true);
         updatePublicAuthButton();
@@ -3155,6 +3155,7 @@
       apply(boot, true);
       closeLogin();
       showWork();
+      updatePublicAuthButton();
       toast('Đăng nhập thành công');
     }).catch(function (err) {
       if (issuedToken) {
