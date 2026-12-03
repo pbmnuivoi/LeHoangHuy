@@ -1344,6 +1344,41 @@
     }
   }
 
+  function updatePublicAuthButton() {
+    var btn = el('btnLogin');
+    if (!btn) return;
+    if (state.token && state.user) {
+      var label = state.user.fullName || state.user.username || 'Tài khoản';
+      btn.textContent = label;
+      btn.classList.add('is-logged-in');
+      btn.title = 'Vào trang làm việc';
+      btn.onclick = function (e) {
+        if (e) e.preventDefault();
+        // Đã đăng nhập → vào lại workspace
+        api('bootstrap').then(function (d) {
+          apply(d, true);
+          showWork();
+        }).catch(function () {
+          // Token hết hạn → về form đăng nhập
+          sessionStorage.removeItem('school_token');
+          state.token = '';
+          state.user = null;
+          state.isAdmin = false;
+          updatePublicAuthButton();
+          openLogin();
+        });
+      };
+    } else {
+      btn.textContent = 'Đăng nhập';
+      btn.classList.remove('is-logged-in');
+      btn.title = 'Đăng nhập';
+      btn.onclick = function (e) {
+        if (e) e.preventDefault();
+        openLogin();
+      };
+    }
+  }
+
   function paintPublicShell() {
     var cfg = state.config || {};
     var name = cfg.schoolName || 'Cổng thông tin trường học';
@@ -1358,6 +1393,7 @@
     applyLogo();
     paintFooterExtras(cfg);
     trackVisit();
+    updatePublicAuthButton();
 
     // Logo click = trang chủ; nav hỗ trợ menu cấp 2–3
     var all = homeMenus();
@@ -1526,29 +1562,24 @@
       var st = String(p.status || 'PUBLISHED').toUpperCase();
       return st === 'PUBLISHED' || st === '';
     });
-    // Tin mới nhất: Tin tức / Thông báo / Hoạt động (khớp gần đúng, không bắt đúng từng chữ)
+    // Tin mới nhất chỉ nhận bài thuộc 3 nhóm nội dung được phép:
+    // Tin tức, Thông báo, Hoạt động. Không lấy bài từ các menu/danh mục khác.
     function normalizeHomeCategory(value) {
       return String(value || '').toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
     }
-    function isNewsCategory(cat) {
-      var n = normalizeHomeCategory(cat);
-      return n.indexOf('tin tuc') >= 0 || n.indexOf('thong bao') >= 0 || n.indexOf('hoat dong') >= 0
-        || n === 'tin' || n === 'news' || n === 'notice' || n === '';
-    }
-    function isNoticeCategory(cat) {
-      var n = normalizeHomeCategory(cat);
-      return n.indexOf('thong bao') >= 0 || n === 'notice' || n === 'tb';
-    }
-    var news = posts.filter(function (p) { return isNewsCategory(p.category); });
-    var notices = posts.filter(function (p) { return isNoticeCategory(p.category); });
-    // Nếu sau khi lọc vẫn trống mà vẫn còn bài → hiện tất cả bài mới (tránh mất tin)
-    if (!news.length && posts.length) news = posts.slice();
-    if (!notices.length && posts.length) {
-      notices = posts.filter(function (p) { return isNoticeCategory(p.category); });
-      if (!notices.length) notices = posts.slice(0, 5);
-    }
+    var allowedHomeCategories = {
+      'tin tuc': true,
+      'thong bao': true,
+      'hoat dong': true
+    };
+    var news = posts.filter(function (p) {
+      return !!allowedHomeCategories[normalizeHomeCategory(p.category)];
+    });
+    var notices = posts.filter(function (p) {
+      return normalizeHomeCategory(p.category) === 'thong bao';
+    });
 
     var maxApps = cfgNum('homeAppsLimit', 12);
     var maxGal = cfgNum('galleryCount', 4);
@@ -3130,7 +3161,9 @@
     api('logout').catch(function () {}).then(function () {
       sessionStorage.removeItem('school_token');
       state.token = ''; state.user = null; state.isAdmin = false;
-      showPublic(); toast('Đã đăng xuất');
+      showPublic();
+      updatePublicAuthButton();
+      toast('Đã đăng xuất');
     });
   }
 
@@ -3198,7 +3231,8 @@
 
   var lf = el('loginForm');
   if (lf) lf.addEventListener('submit', onLogin);
-  on('btnLogin', 'click', openLogin);
+  // btnLogin: xử lý động trong updatePublicAuthButton() (Đăng nhập / tên admin)
+  updatePublicAuthButton();
   on('btnCloseLogin', 'click', closeLogin);
   on('overlayBg', 'click', closeLogin);
   on('btnLogout', 'click', onLogout);
