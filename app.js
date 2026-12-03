@@ -143,36 +143,6 @@
     isAdmin: false, mode: 'public'
   };
 
-  /* ===== Cache trang chủ (localStorage) — hiện ngay, cập nhật ngầm ===== */
-  var PUBLIC_CACHE_KEY = 'pbm_public_cache_v1';
-
-  function loadPublicCache() {
-    try {
-      var raw = localStorage.getItem(PUBLIC_CACHE_KEY);
-      if (!raw) return null;
-      var obj = JSON.parse(raw);
-      if (!obj || !obj.data) return null;
-      return obj.data;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function savePublicCache(data) {
-    try {
-      localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify({
-        ts: Date.now(),
-        data: {
-          config: data.config || {},
-          menus: data.menus || [],
-          apps: data.apps || [],
-          posts: data.posts || [],
-          categories: data.categories || []
-        }
-      }));
-    } catch (e) {}
-  }
-
   // Lucide Icons: lưu tên icon dạng kebab-case trong Google Sheets.
   function icon(n) {
     var name = String(n || 'link').trim().toLowerCase();
@@ -479,8 +449,8 @@
     state.apps = dedupe(d.apps || []);
     state.posts = d.posts || [];
     state.categories = d.categories || defaultCategories();
-    // Chỉ cập nhật user/isAdmin khi có phiên đăng nhập (withUser = true)
-    // Tránh mất quyền admin khi quay về trang công khai
+    // Chỉ cập nhật user/isAdmin khi đăng nhập (withUser=true)
+    // Không xóa quyền admin khi load dữ liệu trang công khai
     if (withUser) {
       state.user = d.user || null;
       state.isAdmin = !!d.isAdmin;
@@ -533,11 +503,8 @@
   }
 
   function postsByCategory(name) {
-    var target = String(name || '').trim().toLowerCase();
     return (state.posts || []).filter(function (p) {
-      var cat = String(p.category || '').trim().toLowerCase();
-      // Khớp đúng hoặc chứa nhau (tránh lệch tên menu / danh mục)
-      return cat === target || cat.indexOf(target) >= 0 || target.indexOf(cat) >= 0;
+      return String(p.category || '').trim().toLowerCase() === String(name || '').trim().toLowerCase();
     });
   }
 
@@ -1144,31 +1111,41 @@
   function showPublic() {
     state.mode = 'public';
     show('#publicApp'); hide('#workApp');
-
-    // Giữ phiên đăng nhập khi về trang công khai
-    if (!state.token) {
-      state.token = sessionStorage.getItem('school_token') || '';
-    }
+    // Giữ phiên đăng nhập
+    if (!state.token) state.token = sessionStorage.getItem('school_token') || '';
     updatePublicAuthButton();
 
-    // Hiện ngay — ưu tiên dữ liệu đang có / cache, không bao giờ chờ API
-    if (!(state.posts && state.posts.length) && !(state.config && state.config.schoolName)) {
-      var cached = loadPublicCache();
-      if (cached) apply(cached, false);
-    }
-    if (isMaintenance(state.config)) {
-      renderMaintenanceScreen(state.config);
-    } else {
-      clearMaintenanceChrome();
-      paintPublicShell();
-      renderPublicHome();
+    // Nếu đã có dữ liệu trong memory → hiện ngay, không chờ API
+    if (state.posts && state.posts.length) {
+      if (isMaintenance(state.config)) {
+        renderMaintenanceScreen(state.config);
+      } else {
+        clearMaintenanceChrome();
+        paintPublicShell();
+        renderPublicHome();
+      }
     }
 
-    // Cập nhật ngầm (không đụng state.user / state.isAdmin)
+    // Lấy / cập nhật dữ liệu public (không đụng user/isAdmin)
     api('publicBootstrap', {}).then(function (d) {
       if (state.mode !== 'public') return;
-      apply(d, false);
-      savePublicCache(d);
+      state.config = d.config || state.config;
+      if (isMaintenance(state.config)) {
+        state.menus = [];
+        state.apps = [];
+        state.categories = [];
+        state.posts = [];
+        renderMaintenanceScreen(state.config);
+        return;
+      }
+      clearMaintenanceChrome();
+      state.menus = d.menus || state.menus;
+      state.apps = d.apps || state.apps;
+      state.categories = d.categories || state.categories;
+      state.posts = d.posts || [];
+      paintPublicShell();
+      renderPublicHome();
+    }).catch(function () {
       if (isMaintenance(state.config)) {
         renderMaintenanceScreen(state.config);
         return;
@@ -1176,7 +1153,7 @@
       clearMaintenanceChrome();
       paintPublicShell();
       renderPublicHome();
-    }).catch(function () {});
+    });
   }
 
   function digitsOnly(s) {
@@ -1356,7 +1333,6 @@
   function updatePublicAuthButton() {
     var btn = el('btnLogin');
     if (!btn) return;
-    // Luôn đọc lại token từ sessionStorage
     var token = state.token || sessionStorage.getItem('school_token') || '';
     if (token) state.token = token;
 
@@ -1376,41 +1352,26 @@
     }
 
     if (token && state.user) {
-      var label = state.user.fullName || state.user.username || 'Tài khoản';
-      btn.textContent = label;
-      btn.classList.add('is-logged-in');
+      btn.textContent = state.user.fullName || state.user.username || 'Tài khoản';
       btn.title = 'Vào trang làm việc';
-      btn.onclick = function (e) {
-        if (e) e.preventDefault();
-        goWork();
-      };
-    } else if (token && !state.user) {
-      // Có token nhưng chưa có user trong memory
+      btn.onclick = function (e) { if (e) e.preventDefault(); goWork(); };
+    } else if (token) {
       btn.textContent = 'Tài khoản';
-      btn.classList.add('is-logged-in');
       btn.title = 'Vào trang làm việc';
-      btn.onclick = function (e) {
-        if (e) e.preventDefault();
-        goWork();
-      };
+      btn.onclick = function (e) { if (e) e.preventDefault(); goWork(); };
+      // Khôi phục thông tin user ngầm
       api('bootstrap').then(function (d) {
         apply(d, true);
         updatePublicAuthButton();
       }).catch(function () {
         sessionStorage.removeItem('school_token');
-        state.token = '';
-        state.user = null;
-        state.isAdmin = false;
+        state.token = ''; state.user = null; state.isAdmin = false;
         updatePublicAuthButton();
       });
     } else {
       btn.textContent = 'Đăng nhập';
-      btn.classList.remove('is-logged-in');
       btn.title = 'Đăng nhập';
-      btn.onclick = function (e) {
-        if (e) e.preventDefault();
-        openLogin();
-      };
+      btn.onclick = function (e) { if (e) e.preventDefault(); openLogin(); };
     }
   }
 
@@ -1503,22 +1464,7 @@
       window.open(m.url, m.openMode === 'SAME' ? '_self' : '_blank', 'noopener');
       return;
     }
-    // Nếu chưa có bài trong memory → lấy publicBootstrap rồi mới hiện menu
-    if (!(state.posts && state.posts.length)) {
-      setHtml('#publicMain',
-        '<section class="sec"><div class="sec-h"><h2>' + esc(m.title) + '</h2></div>' +
-        '<div class="empty">Đang tải nội dung…</div></section>');
-      api('publicBootstrap', {}).then(function (d) {
-        apply(d, false);
-        savePublicCache(d);
-        renderMenuPosts(m.title, 1);
-      }).catch(function (e) {
-        setHtml('#publicMain',
-          '<section class="sec"><div class="sec-h"><h2>' + esc(m.title) + '</h2></div>' +
-          '<div class="empty">' + esc(e.message || 'Không tải được dữ liệu') + '</div></section>');
-      });
-      return;
-    }
+    // Nội dung theo danh mục = tên menu, có phân trang
     renderMenuPosts(m.title, 1);
   }
 
@@ -3219,52 +3165,31 @@
 
   function boot() {
     hide('#overlay');
+    // Hiện khung trang chủ ngay (tránh chờ API lâu)
     show('#publicApp');
     hide('#workApp');
-    state.mode = 'public';
-
-    // LUÔN hiện trang chủ ngay — không bao giờ hiện "Đang lấy dữ liệu…"
-    var cached = loadPublicCache();
-    if (cached) {
-      apply(cached, false);
-    } else {
-      // Chưa có cache: dùng cấu hình mặc định để render khung trang đầy đủ ngay
-      state.config = {
-        schoolName: 'Cổng thông tin trường học',
-        welcomeTitle: 'Cổng thông tin trường học',
-        welcomeText: 'Không gian thông tin và tiện ích nhà trường.',
-        address: '', phone: '', email: '',
-        showIntro: 'true', showApps: 'true', showGallery: 'true',
-        showNews: 'true', showNotice: 'true', showContact: 'true'
-      };
-      state.posts = [];
-      state.apps = [];
-      state.menus = [];
-      state.categories = defaultCategories();
-    }
-    if (isMaintenance(state.config)) {
-      renderMaintenanceScreen(state.config);
-    } else {
-      clearMaintenanceChrome();
-      paintPublicShell();
-      renderPublicHome();
-    }
+    setHtml('#publicMain',
+      '<section class="hero"><div class="hero-content"><div class="badge">Đang tải…</div>' +
+      '<h1>Cổng thông tin trường học</h1><p class="dim">Đang lấy dữ liệu…</p></div></section>');
 
     function startPublic() {
-      // API chạy ngầm → khi có dữ liệu thì cập nhật lại giao diện
       api('publicBootstrap', {}).then(function (d) {
         apply(d, false);
-        savePublicCache(d);
-        if (state.mode !== 'public') return;
         if (isMaintenance(state.config)) {
+          state.mode = 'public';
           renderMaintenanceScreen(state.config);
         } else {
-          clearMaintenanceChrome();
-          paintPublicShell();
-          renderPublicHome();
+          showPublic();
         }
       }).catch(function (e) {
         console.warn(e.message);
+        state.config = {
+          schoolName: 'Cổng thông tin trường học',
+          welcomeTitle: 'Cổng thông tin trường học',
+          welcomeText: 'Không gian thông tin nhà trường.',
+          address: '', phone: '', email: ''
+        };
+        showPublic();
       });
     }
 
@@ -3273,7 +3198,7 @@
         apply(d, true); showWork();
       }).catch(function () {
         sessionStorage.removeItem('school_token');
-        state.token = ''; state.user = null; state.isAdmin = false;
+        state.token = ''; state.user = null;
         startPublic();
       });
     } else startPublic();
@@ -3281,7 +3206,7 @@
 
   var lf = el('loginForm');
   if (lf) lf.addEventListener('submit', onLogin);
-  // btnLogin: xử lý động trong updatePublicAuthButton() (Đăng nhập / tên admin)
+  // btnLogin xử lý động trong updatePublicAuthButton()
   updatePublicAuthButton();
   on('btnCloseLogin', 'click', closeLogin);
   on('overlayBg', 'click', closeLogin);
