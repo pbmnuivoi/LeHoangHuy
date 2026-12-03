@@ -533,8 +533,11 @@
   }
 
   function postsByCategory(name) {
+    var target = String(name || '').trim().toLowerCase();
     return (state.posts || []).filter(function (p) {
-      return String(p.category || '').trim().toLowerCase() === String(name || '').trim().toLowerCase();
+      var cat = String(p.category || '').trim().toLowerCase();
+      // Khớp đúng hoặc chứa nhau (tránh lệch tên menu / danh mục)
+      return cat === target || cat.indexOf(target) >= 0 || target.indexOf(cat) >= 0;
     });
   }
 
@@ -1142,6 +1145,12 @@
     state.mode = 'public';
     show('#publicApp'); hide('#workApp');
 
+    // Giữ phiên đăng nhập khi về trang công khai
+    if (!state.token) {
+      state.token = sessionStorage.getItem('school_token') || '';
+    }
+    updatePublicAuthButton();
+
     // Hiện ngay — ưu tiên dữ liệu đang có / cache, không bao giờ chờ API
     if (!(state.posts && state.posts.length) && !(state.config && state.config.schoolName)) {
       var cached = loadPublicCache();
@@ -1347,27 +1356,53 @@
   function updatePublicAuthButton() {
     var btn = el('btnLogin');
     if (!btn) return;
-    if (state.token && state.user) {
+    // Luôn đọc lại token từ sessionStorage
+    var token = state.token || sessionStorage.getItem('school_token') || '';
+    if (token) state.token = token;
+
+    function goWork() {
+      api('bootstrap').then(function (d) {
+        apply(d, true);
+        updatePublicAuthButton();
+        showWork();
+      }).catch(function () {
+        sessionStorage.removeItem('school_token');
+        state.token = '';
+        state.user = null;
+        state.isAdmin = false;
+        updatePublicAuthButton();
+        openLogin();
+      });
+    }
+
+    if (token && state.user) {
       var label = state.user.fullName || state.user.username || 'Tài khoản';
       btn.textContent = label;
       btn.classList.add('is-logged-in');
       btn.title = 'Vào trang làm việc';
       btn.onclick = function (e) {
         if (e) e.preventDefault();
-        // Đã đăng nhập → vào lại workspace
-        api('bootstrap').then(function (d) {
-          apply(d, true);
-          showWork();
-        }).catch(function () {
-          // Token hết hạn → về form đăng nhập
-          sessionStorage.removeItem('school_token');
-          state.token = '';
-          state.user = null;
-          state.isAdmin = false;
-          updatePublicAuthButton();
-          openLogin();
-        });
+        goWork();
       };
+    } else if (token && !state.user) {
+      // Có token nhưng chưa có user trong memory
+      btn.textContent = 'Tài khoản';
+      btn.classList.add('is-logged-in');
+      btn.title = 'Vào trang làm việc';
+      btn.onclick = function (e) {
+        if (e) e.preventDefault();
+        goWork();
+      };
+      api('bootstrap').then(function (d) {
+        apply(d, true);
+        updatePublicAuthButton();
+      }).catch(function () {
+        sessionStorage.removeItem('school_token');
+        state.token = '';
+        state.user = null;
+        state.isAdmin = false;
+        updatePublicAuthButton();
+      });
     } else {
       btn.textContent = 'Đăng nhập';
       btn.classList.remove('is-logged-in');
@@ -1468,7 +1503,22 @@
       window.open(m.url, m.openMode === 'SAME' ? '_self' : '_blank', 'noopener');
       return;
     }
-    // Nội dung theo danh mục = tên menu, có phân trang
+    // Nếu chưa có bài trong memory → lấy publicBootstrap rồi mới hiện menu
+    if (!(state.posts && state.posts.length)) {
+      setHtml('#publicMain',
+        '<section class="sec"><div class="sec-h"><h2>' + esc(m.title) + '</h2></div>' +
+        '<div class="empty">Đang tải nội dung…</div></section>');
+      api('publicBootstrap', {}).then(function (d) {
+        apply(d, false);
+        savePublicCache(d);
+        renderMenuPosts(m.title, 1);
+      }).catch(function (e) {
+        setHtml('#publicMain',
+          '<section class="sec"><div class="sec-h"><h2>' + esc(m.title) + '</h2></div>' +
+          '<div class="empty">' + esc(e.message || 'Không tải được dữ liệu') + '</div></section>');
+      });
+      return;
+    }
     renderMenuPosts(m.title, 1);
   }
 
