@@ -99,8 +99,12 @@
   document.addEventListener('click', function (event) {
     var button = event.target && event.target.closest ? event.target.closest('button') : null;
     if (!button || button.disabled) return;
-    // Điều hướng menu (public / sidebar / dashboard): không gắn spinner loading
-    if (button.matches('[data-home], [data-side], [data-go]')) return;
+    // Điều hướng menu / UI chrome: không gắn spinner loading
+    if (button.matches(
+      '[data-home], [data-side], [data-go], [data-share], [data-close],' +
+      ' .post-share-btn, .img-lightbox-x, .side-close, .burger,' +
+      ' #sideToggle, #sideClose, #pubBurger, #themeToggle, #backPub, #sharePostBtn'
+    )) return;
     // Nút submit được quản lý duy nhất ở sự kiện submit của form.
     if (button.type === 'submit' || (button.form && (!button.type || button.type === 'submit'))) return;
     setActionContext(button);
@@ -1120,12 +1124,11 @@
     } else {
       thumb = '<div class="post-thumb no-img" aria-hidden="true"><span class="post-thumb-ico">🖼️</span></div>';
     }
-    return '<article class="post" data-post="' + esc(p.postId) + '">' + thumb +
+    var shareBtn = '<button type="button" class="post-share-btn" data-share="' + esc(p.postId) + '" title="Chia sẻ bài viết" aria-label="Chia sẻ">' +
+      '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button>';
+    return '<article class="post" data-post="' + esc(p.postId) + '">' + shareBtn + thumb +
       '<div class="post-body">' +
-      '<div class="post-body-top">' +
       '<span class="tag">' + esc(cat) + '</span>' +
-      '<button type="button" class="post-share-btn" data-share="' + esc(p.postId) + '" title="Chia sẻ bài viết" aria-label="Chia sẻ"><svg class="share-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></button>' +
-      '</div>' +
       '<h3>' + esc(p.title) + '</h3><p>' + esc(p.summary || '') + '</p></div></article>';
   }
 
@@ -1719,7 +1722,7 @@
       ? '<ul class="notice-list">' + notices.map(function (p) {
           return '<li data-post="' + esc(p.postId) + '"><span class="tag">' + esc(p.category || 'Thông báo') + '</span> ' +
             '<b>' + esc(p.title) + '</b><span class="dim"> — ' + esc(p.summary || '') + '</span>' +
-            '<button type="button" class="post-share-btn" data-share="' + esc(p.postId) + '" title="Chia sẻ" aria-label="Chia sẻ"><svg class="share-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></button></li>';
+            '<button type="button" class="post-share-btn" data-share="' + esc(p.postId) + '" title="Chia sẻ" aria-label="Chia sẻ"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button></li>';
         }).join('') + '</ul>'
       : '<div class="empty">Chưa có thông báo.</div>';
 
