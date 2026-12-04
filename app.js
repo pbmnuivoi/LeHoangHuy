@@ -676,9 +676,13 @@
   function isImageUrl(u) {
     u = String(u || '').trim();
     if (!u) return false;
+    // PDF / form không phải ảnh minh họa
+    if (/\.pdf(\?|#|$)/i.test(u) || /docs\.google\.com\/forms/i.test(u)) return false;
     if (/\.(jpe?g|png|gif|webp|bmp|svg)(\?|#|$)/i.test(u)) return true;
-    if (/lh3\.googleusercontent\.com|drive\.google\.com\/uc|googleusercontent\.com\/d\//i.test(u)) return true;
+    if (/lh3\.googleusercontent\.com|googleusercontent\.com\/d\//i.test(u)) return true;
+    if (/drive\.google\.com\/(uc|file|open|thumbnail)/i.test(u)) return true;
     if (/\/thumbnail\?id=/i.test(u)) return true;
+    if (extractDriveId(u)) return true;
     return false;
   }
 
@@ -1118,9 +1122,13 @@
   }
 
   function postCard(p) {
-    // Ảnh minh họa: chỉ nhận URL ảnh thật (không lấy link Drive/form/docs)
+    // Ảnh minh họa bài viết: dùng đúng URL admin đã cắm (Drive / link ảnh)
+    // Không lọc bỏ thumbnailUrl. PDF/form không dùng làm ảnh minh họa.
     var thumbSrc = String(p.thumbnailUrl || '').trim();
-    if (thumbSrc && !isImageUrl(thumbSrc)) thumbSrc = '';
+    // Bỏ qua nếu admin lỡ dán link PDF / Google Form
+    if (thumbSrc && (/\.pdf(\?|#|$)/i.test(thumbSrc) || /docs\.google\.com\/forms/i.test(thumbSrc) || /\/file\/d\/.*\/preview/i.test(thumbSrc) && /\.pdf/i.test(thumbSrc))) {
+      thumbSrc = '';
+    }
     if (!thumbSrc && p.contentHtml) {
       var re = /src=["'](https?:[^"']+)["']/gi;
       var mImg;
