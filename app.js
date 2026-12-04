@@ -144,7 +144,8 @@
   var state = {
     token: sessionStorage.getItem('school_token') || '',
     user: null, config: {}, menus: [], apps: [], posts: [], categories: [],
-    isAdmin: false, mode: 'public', viewingPostId: null
+    isAdmin: false, mode: 'public', viewingPostId: null,
+    publicView: { type: 'home' }
   };
 
 
@@ -198,6 +199,18 @@
       window.history.replaceState({}, '', u.pathname + u.search + u.hash);
     } catch (e) {}
   }
+
+  function restorePublicView() {
+    state.viewingPostId = null;
+    clearDeepPostFromUrl();
+    var v = state.publicView || { type: 'home' };
+    if (v.type === 'menu' && v.title) {
+      renderMenuPosts(v.title, v.page || 1, v.keyword || '');
+      return;
+    }
+    renderPublicHome();
+  }
+
 
   // Lucide Icons: lưu tên icon dạng kebab-case trong Google Sheets.
   function icon(n) {
@@ -1574,6 +1587,9 @@
   /** Bài theo menu: giới hạn menuPostLimit (mặc định 8), tìm kiếm và phân trang. */
   function renderMenuPosts(menuTitle, page, keyword) {
     keyword = String(keyword || '').trim();
+    page = Number(page) || 1;
+    state.viewingPostId = null;
+    state.publicView = { type: 'menu', title: String(menuTitle || ''), page: page, keyword: keyword };
     var allList = postsByCategory(menuTitle);
     var normalizedKeyword = keyword.toLocaleLowerCase('vi');
     function searchableText(post) {
@@ -1656,6 +1672,7 @@
 
   function renderPublicHome() {
     state.viewingPostId = null;
+    state.publicView = { type: 'home' };
     var cfg = state.config || {};
     // Chỉ bài đã xuất bản (tránh nhầm bản nháp khi admin vừa bootstrap)
     var posts = (state.posts || []).filter(function (p) {
@@ -1859,7 +1876,7 @@
         '<p class="dim">' + esc(p.summary || '') + (dt ? ' · ' + esc(dt) : '') + '</p>' +
         '<div class="article-body" id="articleBody">' + body + '</div>' +
         '<p class="article-actions" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">' +
-        '<button type="button" class="btn btn-outline" id="backPub">← Về trang chủ</button>' +
+        '<button type="button" class="btn btn-outline" id="backPub">← Quay lại</button>' +
         '<button type="button" class="btn btn-primary" id="sharePostBtn">Chia sẻ bài viết</button>' +
         '</p></article>');
       if (!loading && html) {
@@ -1870,9 +1887,7 @@
       }
       var b = el('backPub');
       if (b) b.onclick = function () {
-        state.viewingPostId = null;
-        clearDeepPostFromUrl();
-        renderPublicHome();
+        restorePublicView();
       };
       var sh = el('sharePostBtn');
       if (sh) sh.onclick = function () {
