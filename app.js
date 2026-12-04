@@ -140,8 +140,46 @@
   var state = {
     token: sessionStorage.getItem('school_token') || '',
     user: null, config: {}, menus: [], apps: [], posts: [], categories: [],
-    isAdmin: false, mode: 'public'
+    isAdmin: false, mode: 'public', viewingPostId: null
   };
+
+
+  function postShareUrl(postId) {
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.set('post', String(postId || ''));
+      u.hash = '';
+      return u.toString();
+    } catch (e) {
+      var base = String(window.location.href || '').split('?')[0].split('#')[0];
+      return base + '?post=' + encodeURIComponent(String(postId || ''));
+    }
+  }
+
+  function readDeepPostId() {
+    try {
+      var q = new URLSearchParams(window.location.search || '');
+      var id = q.get('post') || q.get('p') || '';
+      if (id) return String(id);
+    } catch (e) {}
+    try {
+      var h = String(window.location.hash || '');
+      var m = h.match(/#post[=\/]([A-Za-z0-9_-]+)/i);
+      if (m) return m[1];
+    } catch (e2) {}
+    return '';
+  }
+
+  function clearDeepPostFromUrl() {
+    try {
+      var u = new URL(window.location.href);
+      if (!u.searchParams.has('post') && !u.searchParams.has('p') && !/#post/i.test(u.hash || '')) return;
+      u.searchParams.delete('post');
+      u.searchParams.delete('p');
+      if (/#post/i.test(u.hash || '')) u.hash = '';
+      window.history.replaceState({}, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
 
   // Lucide Icons: lưu tên icon dạng kebab-case trong Google Sheets.
   function icon(n) {
@@ -1074,11 +1112,14 @@
   }
 
   function bindPostClicks(root) {
-    $$((root || document) + ' [data-post]'.replace(/^ /, '')).length;
     var scope = root ? $(root) : document;
     if (!scope) return;
     $$('[data-post]', scope).forEach(function (node) {
-      node.onclick = function () { openPublicPost(node.getAttribute('data-post')); };
+      node.onclick = function (ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        var id = node.getAttribute('data-post');
+        if (id) openPublicPost(id);
+      };
     });
   }
 
@@ -1138,7 +1179,11 @@
       } else {
         clearMaintenanceChrome();
         paintPublicShell();
-        renderPublicHome();
+        if (!state.viewingPostId) {
+          var deepId0 = readDeepPostId();
+          if (deepId0) openPublicPost(deepId0);
+          else renderPublicHome();
+        }
       }
     }
 
@@ -1160,6 +1205,13 @@
       state.categories = d.categories || state.categories;
       state.posts = d.posts || [];
       paintPublicShell();
+      // Đang xem bài → không đè lại trang chủ (tránh phải bấm 2 lần)
+      if (state.viewingPostId) return;
+      var deepId = readDeepPostId();
+      if (deepId) {
+        openPublicPost(deepId);
+        return;
+      }
       renderPublicHome();
     }).catch(function () {
       if (isMaintenance(state.config)) {
@@ -1168,6 +1220,7 @@
       }
       clearMaintenanceChrome();
       paintPublicShell();
+      if (state.viewingPostId) return;
       renderPublicHome();
     });
   }
@@ -1567,6 +1620,7 @@
   }
 
   function renderPublicHome() {
+    state.viewingPostId = null;
     var cfg = state.config || {};
     // Chỉ bài đã xuất bản (tránh nhầm bản nháp khi admin vừa bootstrap)
     var posts = (state.posts || []).filter(function (p) {
@@ -1709,7 +1763,6 @@
     bindPostClicks('#publicMain');
     $$('#publicMain .notice-list [data-post]').forEach(function (li) {
       li.style.cursor = 'pointer';
-      li.onclick = function () { openPublicPost(li.getAttribute('data-post')); };
     });
   }
 
@@ -1743,19 +1796,56 @@
         return '<div' + attrs + '>';
       });
       var dt = (p.publishedAt || p.createdAt || '').toString().slice(0, 10);
+      state.viewingPostId = String(p.postId || id || '');
+      // Cập nhật URL để chia sẻ / mở lại đúng bài
+      try {
+        var shareUrl = postShareUrl(state.viewingPostId);
+        window.history.replaceState({ postId: state.viewingPostId }, '', shareUrl);
+      } catch (e) {}
       setHtml('#publicMain',
         '<article class="panel article">' +
         '<span class="tag">' + esc(p.category || 'Thông báo') + '</span>' +
         '<h1>' + esc(p.title) + '</h1>' +
         '<p class="dim">' + esc(p.summary || '') + (dt ? ' · ' + esc(dt) : '') + '</p>' +
         '<div class="article-body">' + html + '</div>' +
-        '<p style="margin-top:18px"><button type="button" class="btn btn-outline" id="backPub">← Về trang chủ</button></p></article>');
+        '<p class="article-actions" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">' +
+        '<button type="button" class="btn btn-outline" id="backPub">← Về trang chủ</button>' +
+        '<button type="button" class="btn btn-primary" id="sharePostBtn">Chia sẻ bài viết</button>' +
+        '</p></article>');
       activateHtmlEmbeds(el('publicMain') || document);
       bindEmbedFullscreen(el('publicMain'));
       bindGalleryLightbox(el('publicMain'));
       preloadContentImages(el('publicMain'));
       var b = el('backPub');
-      if (b) b.onclick = renderPublicHome;
+      if (b) b.onclick = function () {
+        state.viewingPostId = null;
+        clearDeepPostFromUrl();
+        renderPublicHome();
+      };
+      var sh = el('sharePostBtn');
+      if (sh) sh.onclick = function () {
+        var link = postShareUrl(state.viewingPostId || p.postId);
+        function ok() { toast('Đã sao chép link chia sẻ'); }
+        if (navigator.share) {
+          navigator.share({ title: p.title || 'Bài viết', text: p.summary || '', url: link }).catch(function () {
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(link).then(ok).catch(function () {
+                  window.prompt('Sao chép link:', link);
+                });
+              } else window.prompt('Sao chép link:', link);
+            } catch (e2) { window.prompt('Sao chép link:', link); }
+          });
+        } else {
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(link).then(ok).catch(function () {
+                window.prompt('Sao chép link:', link);
+              });
+            } else window.prompt('Sao chép link:', link);
+          } catch (e3) { window.prompt('Sao chép link:', link); }
+        }
+      };
     }
     var p = state.posts.find(function (x) { return x.postId === id; });
     // Có đủ nội dung trong bộ nhớ → xem ngay; không thì gọi API (public không cần login)
