@@ -578,8 +578,11 @@
     }
     img.style.display = 'none';
     if (img.parentNode) {
+      img.parentNode.classList.remove('is-loading');
       img.parentNode.classList.add('no-img');
-      img.parentNode.classList.add('has-text');
+      // Icon chờ → icon trống, không dùng tên bài
+      var wait = img.parentNode.querySelector('.post-thumb-wait');
+      if (wait) wait.innerHTML = '<span class="post-thumb-ico">🖼️</span>';
     }
   };
 
@@ -591,7 +594,7 @@
     var cls = extraClass ? (' class="' + extraClass + '"') : '';
     var fb = rest.length ? ' data-fbs="' + esc(rest.join('|')) + '"' : '';
     return '<img' + cls + ' src="' + esc(primary) + '" alt="" loading="lazy" decoding="async"' + fb +
-      ' onload="this.classList.add(\'is-loaded\')"' +
+      ' onload="this.classList.add(\'is-loaded\');var p=this.parentNode;if(p)p.classList.remove(\'is-loading\');"' +
       ' onerror="window.__thumbFb&&window.__thumbFb(this)">';
   }
 
@@ -1046,29 +1049,24 @@
   }
 
   function postCard(p) {
-    // Ảnh minh họa: thử nhiều URL (gốc + Drive) — không cần đăng nhập
+    // Ảnh minh họa: chỉ nhận URL ảnh thật (không lấy link Drive/form/docs)
     var thumbSrc = String(p.thumbnailUrl || '').trim();
-    // Nếu không có thumbnail, lấy ảnh đầu trong nội dung bài
+    if (thumbSrc && !isImageUrl(thumbSrc)) thumbSrc = '';
     if (!thumbSrc && p.contentHtml) {
-      var mImg = String(p.contentHtml).match(/src=["'](https?:[^"']+)["']/i);
-      if (mImg) thumbSrc = mImg[1];
+      var re = /src=["'](https?:[^"']+)["']/gi;
+      var mImg;
+      while ((mImg = re.exec(String(p.contentHtml)))) {
+        if (isImageUrl(mImg[1])) { thumbSrc = mImg[1]; break; }
+      }
     }
     var cat = p.category || 'Thông báo';
-    var title = String(p.title || 'Không tiêu đề');
-    var shortTitle = title.length > 72 ? title.slice(0, 70) + '…' : title;
     var thumb;
     if (thumbSrc) {
-      // Có URL ảnh: thử load; lỗi sẽ chuyển no-img qua onerror
-      thumb = '<div class="post-thumb">' + imgTag(thumbSrc) +
-        '<div class="post-thumb-fallback" aria-hidden="true">' +
-        '<span class="post-thumb-cat">' + esc(cat) + '</span>' +
-        '<span class="post-thumb-title">' + esc(shortTitle) + '</span></div></div>';
+      // Có ảnh: icon chờ trong lúc load; onerror → icon ảnh trống
+      thumb = '<div class="post-thumb is-loading">' + imgTag(thumbSrc) +
+        '<div class="post-thumb-wait" aria-hidden="true"><span class="post-thumb-spinner"></span></div></div>';
     } else {
-      // Không có ảnh: hiện chữ trong khung để nhận diện bài
-      thumb = '<div class="post-thumb no-img has-text">' +
-        '<div class="post-thumb-fallback">' +
-        '<span class="post-thumb-cat">' + esc(cat) + '</span>' +
-        '<span class="post-thumb-title">' + esc(shortTitle) + '</span></div></div>';
+      thumb = '<div class="post-thumb no-img" aria-hidden="true"><span class="post-thumb-ico">🖼️</span></div>';
     }
     return '<article class="post" data-post="' + esc(p.postId) + '">' + thumb +
       '<div class="post-body"><span class="tag">' + esc(cat) + '</span>' +
@@ -1799,6 +1797,7 @@
         $$('#sideNav [data-side]').forEach(function (x) { x.classList.remove('active'); });
         b.classList.add('active');
         var s = el('side'); if (s) s.classList.remove('open');
+        var ov = el('sideOverlay'); if (ov) ov.classList.remove('show');
         navSide(b.getAttribute('data-side'));
       };
     });
@@ -3234,8 +3233,28 @@
   on('pubBurger', 'click', function () {
     var m = el('homeMnav'); if (m) m.classList.toggle('hidden');
   });
+  function closeSide() {
+    var s = el('side'); if (s) s.classList.remove('open');
+    var ov = el('sideOverlay'); if (ov) ov.classList.remove('show');
+  }
+  on('sideClose', 'click', function (e) { if (e) e.preventDefault(); closeSide(); });
   on('sideToggle', 'click', function () {
-    var s = el('side'); if (s) s.classList.toggle('open');
+    var s = el('side');
+    if (!s) return;
+    s.classList.toggle('open');
+    var ov = el('sideOverlay');
+    if (ov) ov.classList.toggle('show', s.classList.contains('open'));
+  });
+  // Overlay đóng sidebar (điện thoại)
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.id === 'sideOverlay' || (t.closest && t.closest('#sideOverlay'))) {
+      var s = el('side');
+      if (s) s.classList.remove('open');
+      var ov = el('sideOverlay');
+      if (ov) ov.classList.remove('show');
+    }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeLogin();
