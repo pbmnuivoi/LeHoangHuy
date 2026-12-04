@@ -145,15 +145,29 @@
 
 
   function postShareUrl(postId) {
+    // Chỉ URL sạch: không kèm tiêu đề, hash hay query cũ
+    var id = encodeURIComponent(String(postId || '').trim());
     try {
-      var u = new URL(window.location.href);
-      u.searchParams.set('post', String(postId || ''));
-      u.hash = '';
-      return u.toString();
+      var path = window.location.pathname || '/';
+      return window.location.origin + path + '?post=' + id;
     } catch (e) {
       var base = String(window.location.href || '').split('?')[0].split('#')[0];
-      return base + '?post=' + encodeURIComponent(String(postId || ''));
+      return base + '?post=' + id;
     }
+  }
+
+  function copyPostLink(postId) {
+    var link = postShareUrl(postId);
+    function done() { toast('Đã sao chép link bài viết'); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(done).catch(function () {
+          window.prompt('Sao chép link:', link);
+        });
+        return;
+      }
+    } catch (e) {}
+    window.prompt('Sao chép link:', link);
   }
 
   function readDeepPostId() {
@@ -1107,16 +1121,32 @@
       thumb = '<div class="post-thumb no-img" aria-hidden="true"><span class="post-thumb-ico">🖼️</span></div>';
     }
     return '<article class="post" data-post="' + esc(p.postId) + '">' + thumb +
-      '<div class="post-body"><span class="tag">' + esc(cat) + '</span>' +
+      '<div class="post-body">' +
+      '<div class="post-body-top">' +
+      '<span class="tag">' + esc(cat) + '</span>' +
+      '<button type="button" class="post-share-btn" data-share="' + esc(p.postId) + '" title="Chia sẻ bài viết" aria-label="Chia sẻ">⋯</button>' +
+      '</div>' +
       '<h3>' + esc(p.title) + '</h3><p>' + esc(p.summary || '') + '</p></div></article>';
   }
 
   function bindPostClicks(root) {
     var scope = root ? $(root) : document;
     if (!scope) return;
+    $$('[data-share]', scope).forEach(function (btn) {
+      btn.onclick = function (ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        var id = btn.getAttribute('data-share');
+        if (id) copyPostLink(id);
+      };
+    });
     $$('[data-post]', scope).forEach(function (node) {
       node.onclick = function (ev) {
-        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        if (ev) {
+          // Bấm nút ⋯ thì không mở bài
+          if (ev.target && ev.target.closest && ev.target.closest('[data-share]')) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
         var id = node.getAttribute('data-post');
         if (id) openPublicPost(id);
       };
@@ -1187,7 +1217,10 @@
       }
     }
 
-    // Lấy / cập nhật dữ liệu public (không đụng user/isAdmin)
+    // Chỉ gọi API khi chưa có dữ liệu; có rồi thì giữ nguyên (tránh đè bài đang xem)
+    if (state.posts && state.posts.length) {
+      return;
+    }
     api('publicBootstrap', {}).then(function (d) {
       if (state.mode !== 'public') return;
       state.config = d.config || state.config;
@@ -1205,7 +1238,6 @@
       state.categories = d.categories || state.categories;
       state.posts = d.posts || [];
       paintPublicShell();
-      // Đang xem bài → không đè lại trang chủ (tránh phải bấm 2 lần)
       if (state.viewingPostId) return;
       var deepId = readDeepPostId();
       if (deepId) {
@@ -1686,7 +1718,8 @@
     var noticeHtml = notices.length
       ? '<ul class="notice-list">' + notices.map(function (p) {
           return '<li data-post="' + esc(p.postId) + '"><span class="tag">' + esc(p.category || 'Thông báo') + '</span> ' +
-            '<b>' + esc(p.title) + '</b><span class="dim"> — ' + esc(p.summary || '') + '</span></li>';
+            '<b>' + esc(p.title) + '</b><span class="dim"> — ' + esc(p.summary || '') + '</span>' +
+            '<button type="button" class="post-share-btn" data-share="' + esc(p.postId) + '" title="Chia sẻ" aria-label="Chia sẻ">⋯</button></li>';
         }).join('') + '</ul>'
       : '<div class="empty">Chưa có thông báo.</div>';
 
@@ -1767,6 +1800,10 @@
   }
 
   function openPublicPost(id) {
+    id = String(id || '').trim();
+    if (!id) return;
+    // Khóa ngay để API publicBootstrap không đè mất bài đang mở
+    state.viewingPostId = id;
     function view(p) {
       if (!p) return toast('Không tìm thấy bài viết');
       var html = p.contentHtml || '';
@@ -1824,27 +1861,7 @@
       };
       var sh = el('sharePostBtn');
       if (sh) sh.onclick = function () {
-        var link = postShareUrl(state.viewingPostId || p.postId);
-        function ok() { toast('Đã sao chép link chia sẻ'); }
-        if (navigator.share) {
-          navigator.share({ title: p.title || 'Bài viết', text: p.summary || '', url: link }).catch(function () {
-            try {
-              if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(link).then(ok).catch(function () {
-                  window.prompt('Sao chép link:', link);
-                });
-              } else window.prompt('Sao chép link:', link);
-            } catch (e2) { window.prompt('Sao chép link:', link); }
-          });
-        } else {
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(link).then(ok).catch(function () {
-                window.prompt('Sao chép link:', link);
-              });
-            } else window.prompt('Sao chép link:', link);
-          } catch (e3) { window.prompt('Sao chép link:', link); }
-        }
+        copyPostLink(state.viewingPostId || p.postId);
       };
     }
     var p = state.posts.find(function (x) { return x.postId === id; });
@@ -3280,14 +3297,18 @@
       '<h1>Cổng thông tin trường học</h1><p class="dim">Đang lấy dữ liệu…</p></div></section>');
 
     function startPublic() {
+      state.mode = 'public';
       api('publicBootstrap', {}).then(function (d) {
         apply(d, false);
         if (isMaintenance(state.config)) {
-          state.mode = 'public';
           renderMaintenanceScreen(state.config);
-        } else {
-          showPublic();
+          return;
         }
+        clearMaintenanceChrome();
+        paintPublicShell();
+        var deepId = readDeepPostId();
+        if (deepId) openPublicPost(deepId);
+        else if (!state.viewingPostId) renderPublicHome();
       }).catch(function (e) {
         console.warn(e.message);
         state.config = {
@@ -3296,7 +3317,9 @@
           welcomeText: 'Không gian thông tin nhà trường.',
           address: '', phone: '', email: ''
         };
-        showPublic();
+        clearMaintenanceChrome();
+        paintPublicShell();
+        if (!state.viewingPostId) renderPublicHome();
       });
     }
 
