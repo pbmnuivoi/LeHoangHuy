@@ -1975,20 +1975,24 @@ body.dark-mode #homeMnav .nav-drop > .nav-drop-btn:hover *{
 }
 
 
-/* Nút chia sẻ ⋯ trên card bài */
-.post-body-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.post-body-top .tag{margin:0}
+/* Nút chia sẻ trên card bài — góc phải, luôn thấy */
+.post{position:relative}
 .post-share-btn{
-  flex:0 0 auto;width:32px;height:32px;border:0;border-radius:8px;
-  background:transparent;color:#64748b;font-size:20px;line-height:1;
+  position:absolute;top:10px;right:10px;z-index:5;
+  width:36px;height:36px;border:0;border-radius:999px;
+  background:#fff;color:#1e4a8c;
+  box-shadow:0 2px 10px rgba(15,23,42,.18);
   cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  padding:0;line-height:0;
 }
-.post-share-btn:hover{background:#f1f5f9;color:#0f172a}
-body.dark-mode .post-share-btn{color:#94a3b8}
-body.dark-mode .post-share-btn:hover{background:#1e293b;color:#e2e8f0}
-.notice-list li{position:relative;padding-right:40px}
+.post-share-btn svg{display:block;pointer-events:none}
+.post-share-btn:hover{background:#1e4a8c;color:#fff}
+body.dark-mode .post-share-btn{background:#1e293b;color:#93c5fd;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+body.dark-mode .post-share-btn:hover{background:#2563eb;color:#fff}
+.notice-list li{position:relative;padding-right:44px}
 .notice-list .post-share-btn{
-  position:absolute;right:0;top:50%;transform:translateY(-50%);
+  position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  width:32px;height:32px;box-shadow:0 1px 6px rgba(15,23,42,.12);
 }
 
 
