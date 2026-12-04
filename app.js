@@ -663,7 +663,7 @@
     var cls = extraClass ? (' class="' + extraClass + '"') : '';
     var fb = rest.length ? ' data-fbs="' + esc(rest.join('|')) + '"' : '';
     return '<img' + cls + ' src="' + esc(primary) + '" alt="" loading="lazy" decoding="async"' + fb +
-      ' onload="this.classList.add(\'is-loaded\');var p=this.parentNode;if(p)p.classList.remove(\'is-loading\');"' +
+      ' onload="var p=this.parentNode;if(p)p.classList.remove(\'is-loading\');"' +
       ' onerror="window.__thumbFb&&window.__thumbFb(this)">';
   }
 
@@ -1816,6 +1816,13 @@
     bindPostClicks('#publicMain');
     $$('#publicMain .notice-list [data-post]').forEach(function (li) {
       li.style.cursor = 'pointer';
+    });
+    // Ảnh đã cache: bỏ trạng thái loading để xem trước hiện ngay
+    $$('#publicMain .post-thumb img').forEach(function (img) {
+      if (img.complete && img.naturalWidth) {
+        var p = img.parentNode;
+        if (p) p.classList.remove('is-loading');
+      }
     });
   }
 
