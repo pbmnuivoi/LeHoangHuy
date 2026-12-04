@@ -845,6 +845,37 @@ button.is-loading::after {
 }
 @keyframes school-button-spin { to { transform: rotate(360deg); } }
 
+/* Không spinner cho nút chia sẻ / đóng ảnh / menu */
+.post-share-btn.is-loading,
+.img-lightbox-x.is-loading,
+.side-close.is-loading,
+.burger.is-loading,
+#sideToggle.is-loading,
+#sideClose.is-loading,
+#pubBurger.is-loading,
+#themeToggle.is-loading,
+#backPub.is-loading,
+#sharePostBtn.is-loading {
+  opacity: 1 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+.post-share-btn.is-loading::after,
+.img-lightbox-x.is-loading::after,
+.side-close.is-loading::after,
+.burger.is-loading::after,
+#sideToggle.is-loading::after,
+#sideClose.is-loading::after,
+#pubBurger.is-loading::after,
+#themeToggle.is-loading::after,
+#backPub.is-loading::after,
+#sharePostBtn.is-loading::after {
+  display: none !important;
+  content: none !important;
+  animation: none !important;
+}
+
+
 
 /* Lucide icon system + menu icon picker */
 .menu-lucide { width: 1.15em; height: 1.15em; display: inline-block; vertical-align: -0.18em; flex: 0 0 auto; }
