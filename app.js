@@ -1124,7 +1124,7 @@
       '<div class="post-body">' +
       '<div class="post-body-top">' +
       '<span class="tag">' + esc(cat) + '</span>' +
-      '<button type="button" class="post-share-btn" data-share="' + esc(p.postId) + '" title="Chia sẻ bài viết" aria-label="Chia sẻ">⋯</button>' +
+      '<button type="button" class="post-share-btn" data-share="' + esc(p.postId) + '" title="Chia sẻ bài viết" aria-label="Chia sẻ"><svg class="share-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></button>' +
       '</div>' +
       '<h3>' + esc(p.title) + '</h3><p>' + esc(p.summary || '') + '</p></div></article>';
   }
@@ -1719,7 +1719,7 @@
       ? '<ul class="notice-list">' + notices.map(function (p) {
           return '<li data-post="' + esc(p.postId) + '"><span class="tag">' + esc(p.category || 'Thông báo') + '</span> ' +
             '<b>' + esc(p.title) + '</b><span class="dim"> — ' + esc(p.summary || '') + '</span>' +
-            '<button type="button" class="post-share-btn" data-share="' + esc(p.postId) + '" title="Chia sẻ" aria-label="Chia sẻ">⋯</button></li>';
+            '<button type="button" class="post-share-btn" data-share="' + esc(p.postId) + '" title="Chia sẻ" aria-label="Chia sẻ"><svg class="share-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></button></li>';
         }).join('') + '</ul>'
       : '<div class="empty">Chưa có thông báo.</div>';
 
@@ -1802,57 +1802,69 @@
   function openPublicPost(id) {
     id = String(id || '').trim();
     if (!id) return;
-    // Khóa ngay để API publicBootstrap không đè mất bài đang mở
+    // Khóa ngay — không để API khác đè mất bài
     state.viewingPostId = id;
-    function view(p) {
-      if (!p) return toast('Không tìm thấy bài viết');
-      var html = p.contentHtml || '';
-      // Chi chuan hoa URL cua anh. Khong sua src cua iframe PDF/video:
-      // publicImgSrc() bien link Drive thanh URL anh lh3, lam hong tai lieu PDF.
-      html = html.replace(/<img\b[^>]*>/gi, function (tag) {
-        tag = tag.replace(/src=(['"])(https?:[^'"]+)\1/i, function (_, q, u) {
-          return 'src=' + q + publicImgSrc(u) + q;
+
+    function paintArticle(p, bodyHtml, loading) {
+      if (!p) return;
+      var html = bodyHtml || '';
+      if (html) {
+        html = html.replace(/<img\b[^>]*>/gi, function (tag) {
+          tag = tag.replace(/src=(['"])(https?:[^'"]+)\1/i, function (_, q, u) {
+            return 'src=' + q + publicImgSrc(u) + q;
+          });
+          return tag.replace(/<img\b/i, '<img referrerpolicy="no-referrer"');
         });
-        return tag.replace(/<img\b/i, '<img referrerpolicy="no-referrer"');
-      });
-      // Bảo đảm class lưới ảnh (1/2/3/4) còn hiệu lực
-      html = html.replace(/<div([^>]*class=["'][^"']*media-gallery[^"']*["'][^>]*)>/gi, function (full, attrs) {
-        var layout = '1';
-        var m1 = attrs.match(/media-gallery-([1-4])/);
-        if (m1) layout = m1[1];
-        var m2 = attrs.match(/data-layout=["']([1-4])["']/);
-        if (m2) layout = m2[1];
-        // chuẩn hoá class
-        attrs = attrs.replace(/class=(['"])([^'"]*)\1/i, function (_, q, cls) {
-          cls = cls.replace(/media-gallery-[1-4]/g, '').replace(/\s+/g, ' ').trim();
-          if (cls.indexOf('media-gallery') < 0) cls = (cls + ' media-gallery').trim();
-          cls = cls + ' media-gallery-' + layout;
-          return 'class=' + q + cls + q;
+        html = html.replace(/<div([^>]*class=["'][^"']*media-gallery[^"']*["'][^>]*)>/gi, function (full, attrs) {
+          var layout = '1';
+          var m1 = attrs.match(/media-gallery-([1-4])/);
+          if (m1) layout = m1[1];
+          var m2 = attrs.match(/data-layout=["']([1-4])["']/);
+          if (m2) layout = m2[1];
+          attrs = attrs.replace(/class=(['"])([^'"]*)\1/i, function (_, q, cls) {
+            cls = cls.replace(/media-gallery-[1-4]/g, '').replace(/\s+/g, ' ').trim();
+            if (cls.indexOf('media-gallery') < 0) cls = (cls + ' media-gallery').trim();
+            cls = cls + ' media-gallery-' + layout;
+            return 'class=' + q + cls + q;
+          });
+          if (!/data-layout=/.test(attrs)) attrs += ' data-layout="' + layout + '"';
+          return '<div' + attrs + '>';
         });
-        if (!/data-layout=/.test(attrs)) attrs += ' data-layout="' + layout + '"';
-        return '<div' + attrs + '>';
-      });
+      }
       var dt = (p.publishedAt || p.createdAt || '').toString().slice(0, 10);
       state.viewingPostId = String(p.postId || id || '');
-      // Cập nhật URL để chia sẻ / mở lại đúng bài
       try {
-        var shareUrl = postShareUrl(state.viewingPostId);
-        window.history.replaceState({ postId: state.viewingPostId }, '', shareUrl);
+        window.history.replaceState({ postId: state.viewingPostId }, '', postShareUrl(state.viewingPostId));
       } catch (e) {}
+
+      var body;
+      if (loading) {
+        body = '<div class="article-loading"><span class="post-thumb-spinner"></span><p class="dim">Đang tải nội dung…</p></div>' +
+          (p.summary ? ('<p class="article-summary-preview">' + esc(p.summary) + '</p>') : '');
+      } else if (html) {
+        body = html;
+      } else {
+        body = p.summary
+          ? ('<p>' + esc(p.summary) + '</p>')
+          : '<p class="dim">Chưa có nội dung chi tiết.</p>';
+      }
+
       setHtml('#publicMain',
         '<article class="panel article">' +
         '<span class="tag">' + esc(p.category || 'Thông báo') + '</span>' +
-        '<h1>' + esc(p.title) + '</h1>' +
+        '<h1>' + esc(p.title || '') + '</h1>' +
         '<p class="dim">' + esc(p.summary || '') + (dt ? ' · ' + esc(dt) : '') + '</p>' +
-        '<div class="article-body">' + html + '</div>' +
+        '<div class="article-body" id="articleBody">' + body + '</div>' +
         '<p class="article-actions" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">' +
         '<button type="button" class="btn btn-outline" id="backPub">← Về trang chủ</button>' +
         '<button type="button" class="btn btn-primary" id="sharePostBtn">Chia sẻ bài viết</button>' +
         '</p></article>');
-      activateHtmlEmbeds(el('publicMain') || document);
-      bindEmbedFullscreen(el('publicMain'));
-      bindGalleryLightbox(el('publicMain'));
-      preloadContentImages(el('publicMain'));
+      if (!loading && html) {
+        activateHtmlEmbeds(el('publicMain') || document);
+        bindEmbedFullscreen(el('publicMain'));
+        bindGalleryLightbox(el('publicMain'));
+        preloadContentImages(el('publicMain'));
+      }
       var b = el('backPub');
       if (b) b.onclick = function () {
         state.viewingPostId = null;
@@ -1864,13 +1876,51 @@
         copyPostLink(state.viewingPostId || p.postId);
       };
     }
-    var p = state.posts.find(function (x) { return x.postId === id; });
-    // Có đủ nội dung trong bộ nhớ → xem ngay; không thì gọi API (public không cần login)
-    if (p && p.contentHtml) return view(p);
+
+    var local = (state.posts || []).find(function (x) { return String(x.postId) === id; });
+
+    // 1) Hiện khung bài NGAY (tiêu đề + tóm tắt) — không chờ API
+    if (local) {
+      if (local.contentHtml) {
+        paintArticle(local, local.contentHtml, false);
+        return;
+      }
+      paintArticle(local, '', true);
+    } else {
+      // Chưa có trong memory: khung tối thiểu
+      paintArticle({ postId: id, title: 'Đang mở bài viết…', category: '', summary: '' }, '', true);
+    }
+
+    // 2) Lấy nội dung đầy đủ ngầm rồi đổ vào
     var action = state.token ? 'getPost' : 'publicGetPost';
-    api(action, { postId: id }).then(view).catch(function (e) {
-      if (p) return view(p); // fallback: tóm tắt nếu API lỗi
-      toast(e.message || 'Không tìm thấy bài viết');
+    api(action, { postId: id }).then(function (full) {
+      if (state.viewingPostId !== id) return; // đã thoát bài khác
+      if (!full) {
+        if (local) paintArticle(local, local.contentHtml || '', false);
+        return;
+      }
+      // Cache contentHtml vào state.posts để lần sau mở liền
+      var i, found = false;
+      for (i = 0; i < (state.posts || []).length; i++) {
+        if (String(state.posts[i].postId) === id) {
+          state.posts[i].contentHtml = full.contentHtml || state.posts[i].contentHtml || '';
+          state.posts[i].title = full.title || state.posts[i].title;
+          state.posts[i].summary = full.summary || state.posts[i].summary;
+          state.posts[i].category = full.category || state.posts[i].category;
+          state.posts[i].thumbnailUrl = full.thumbnailUrl || state.posts[i].thumbnailUrl;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        state.posts = state.posts || [];
+        state.posts.unshift(full);
+      }
+      paintArticle(full, full.contentHtml || '', false);
+    }).catch(function (e) {
+      if (state.viewingPostId !== id) return;
+      if (local) paintArticle(local, local.contentHtml || '', false);
+      else toast(e.message || 'Không tìm thấy bài viết');
     });
   }
 
