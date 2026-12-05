@@ -911,7 +911,7 @@
       '<span class="embed-actions">' +'<button type="button" class="btn-sm embed-tab-btn" title="Mở tab mới">↗ Open Tab</button> ' +'<button type="button" class="btn-sm embed-fs-btn" data-embed-fs title="Phóng to trong khung">⛶ Toàn màn hình</button>' +'</span>' +
       '</div>' +
       '<iframe class="media-embed-frame" title="' + esc(label) + '" ' +
-      'sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock allow-fullscreen"></iframe></div>';
+      'sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock allow-presentation" allow="fullscreen *"></iframe></div>';
   }
 
   function activateHtmlEmbeds(root) {
@@ -1074,7 +1074,7 @@
       '<button type="button" class="btn-sm" id="embedFsClose">⤓ Thu nhỏ</button>' +
       '</span>' +
       '</div>' +
-      '<iframe class="embed-fs-modal-frame" id="embedFsFrame" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock allow-fullscreen"></iframe>' +
+      '<iframe class="embed-fs-modal-frame" id="embedFsFrame" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock allow-presentation" allow="fullscreen *"></iframe>' +
       '</div>';
     document.body.appendChild(box);
     box.addEventListener('click', function (e) {
