@@ -145,8 +145,54 @@
     token: sessionStorage.getItem('school_token') || '',
     user: null, config: {}, menus: [], apps: [], posts: [], categories: [],
     isAdmin: false, mode: 'public', viewingPostId: null,
-    publicView: { type: 'home' }
+    publicView: { type: 'home' },
+    perms: {
+      canWrite: false,
+      canModerate: false,
+      canManageUsers: false,
+      canDeleteAny: false,
+      allowedCategories: [],
+      groupCode: ''
+    }
   };
+
+  function defaultPerms(isAdmin) {
+    return {
+      canWrite: !!isAdmin,
+      canModerate: !!isAdmin,
+      canManageUsers: !!isAdmin,
+      canDeleteAny: !!isAdmin,
+      allowedCategories: [],
+      groupCode: isAdmin ? 'ADMIN' : ''
+    };
+  }
+
+  function hasPerm(key) {
+    return !!(state.perms && state.perms[key]);
+  }
+
+  function canEditPostUi(p) {
+    if (!p) return hasPerm('canWrite');
+    if (state.isAdmin || (state.user && state.user.groupCode === 'BGH')) return true;
+    if (hasPerm('canWrite') && state.user && String(p.authorId) === String(state.user.userId)) return true;
+    return false;
+  }
+
+  function canDeletePostUi(p) {
+    if (!p) return false;
+    if (hasPerm('canDeleteAny')) return true;
+    if (state.user && String(p.authorId) === String(state.user.userId)) return true;
+    return false;
+  }
+
+  function allowedCategoriesForWrite() {
+    var allowed = (state.perms && state.perms.allowedCategories) || [];
+    if (state.isAdmin || (state.user && state.user.groupCode === 'BGH')) {
+      return categoryNames();
+    }
+    if (allowed.length) return allowed.slice();
+    return [];
+  }
 
 
   function postShareUrl(postId) {
@@ -579,6 +625,10 @@
     if (withUser) {
       state.user = d.user || null;
       state.isAdmin = !!d.isAdmin;
+      state.perms = d.perms || defaultPerms(state.isAdmin);
+      if (state.user && state.user.groupCode && !state.perms.groupCode) {
+        state.perms.groupCode = state.user.groupCode;
+      }
     }
   }
 
@@ -1556,6 +1606,7 @@
         state.token = '';
         state.user = null;
         state.isAdmin = false;
+        state.perms = defaultPerms(false);
         updatePublicAuthButton();
         openLogin();
       });
@@ -1575,7 +1626,7 @@
         updatePublicAuthButton();
       }).catch(function () {
         sessionStorage.removeItem('school_token');
-        state.token = ''; state.user = null; state.isAdmin = false;
+        state.token = ''; state.user = null; state.isAdmin = false; state.perms = defaultPerms(false);
         updatePublicAuthButton();
       });
     } else {
@@ -2088,14 +2139,24 @@
     setText('#ava', ((state.user && state.user.fullName) || 'U').charAt(0).toUpperCase());
     applyLogo();
     var html = '<div class="grp">Nội dung</div>';
-    html += sideBtn('POSTS', '📰', 'Tin tức & thông báo');
-    html += sideBtn('POST_NEW', '✎', 'Viết bài mới');
-    if (state.isAdmin) {
+    if (hasPerm('canWrite') || hasPerm('canModerate')) {
+      html += sideBtn('POSTS', '📰', 'Tin tức & thông báo');
+    }
+    if (hasPerm('canWrite')) {
+      html += sideBtn('POST_NEW', '✎', 'Viết bài mới');
+    }
+    if (state.isAdmin || hasPerm('canManageUsers')) {
       html += '<div class="grp">Quản trị</div>';
-      html += sideBtn('APPS', '▦', 'Ứng dụng');
-      html += sideBtn('MENUS', '🔗', 'Menu trang chủ');
-      html += sideBtn('USERS', '👤', 'Tài khoản');
-      html += sideBtn('CONFIG', '⚙', 'Cấu hình & ảnh');
+      if (state.isAdmin) {
+        html += sideBtn('APPS', '▦', 'Ứng dụng');
+        html += sideBtn('MENUS', '🔗', 'Menu trang chủ');
+      }
+      if (hasPerm('canManageUsers')) {
+        html += sideBtn('USERS', '👤', 'Tài khoản');
+      }
+      if (state.isAdmin) {
+        html += sideBtn('CONFIG', '⚙', 'Cấu hình & ảnh');
+      }
     }
     setHtml('#sideNav', html);
     $$('#sideNav [data-side]').forEach(function (b) {
@@ -2138,13 +2199,20 @@
   function renderDashboard() {
     setText('#crumb', 'Tổng quan');
     var name = (state.user && state.user.fullName) || 'bạn';
-    var cards = cardGo('POSTS', '📰', 'Tin tức', 'Xem · sửa · xóa') +
-      cardGo('POST_NEW', '✎', 'Viết bài', 'Gắn danh mục / menu');
+    var cards = '';
+    if (hasPerm('canWrite') || hasPerm('canModerate')) {
+      cards += cardGo('POSTS', '📰', 'Tin tức', hasPerm('canModerate') ? 'Xem · duyệt · xóa' : 'Xem · sửa · xóa');
+    }
+    if (hasPerm('canWrite')) {
+      cards += cardGo('POST_NEW', '✎', 'Viết bài', 'Gắn danh mục / menu được phân quyền');
+    }
     if (state.isAdmin) {
       cards += cardGo('MENUS', '🔗', 'Menu trang chủ', 'Mục công khai') +
         cardGo('CONFIG', '⚙', 'Cấu hình & ảnh', 'Banner, gallery, liên hệ') +
-        cardGo('APPS', '▦', 'Ứng dụng', 'Thêm · sửa · xóa') +
-        cardGo('USERS', '👤', 'Tài khoản', 'Thêm người dùng');
+        cardGo('APPS', '▦', 'Ứng dụng', 'Thêm · sửa · xóa');
+    }
+    if (hasPerm('canManageUsers')) {
+      cards += cardGo('USERS', '👤', 'Tài khoản', state.isAdmin ? 'Thêm người dùng' : 'Cấp GV / VP · khóa TK');
     }
     setHtml('#workMain',
       '<div class="panel"><h2>Xin chào, ' + esc(name) + '</h2>' +
@@ -2173,9 +2241,24 @@
         '<option value="OFF"' + (val === 'OFF' ? ' selected' : '') + '>Tắt</option></select></label>';
     }
     if (type === 'select-cat') {
-      var opts = categoryNames().map(function (n) {
-        return '<option value="' + esc(n) + '"' + (val === n ? ' selected' : '') + '>' + esc(n) + '</option>';
-      }).join('');
+      var allowed = allowedCategoriesForWrite();
+      var allNames = categoryNames();
+      var opts;
+      if (state.isAdmin || (state.user && state.user.groupCode === 'BGH') || !allowed.length) {
+        opts = allNames.map(function (n) {
+          return '<option value="' + esc(n) + '"' + (val === n ? ' selected' : '') + '>' + esc(n) + '</option>';
+        }).join('');
+      } else {
+        // Hiện menu được phép đăng trước; menu khác vẫn thấy nhưng disabled
+        opts = allowed.map(function (n) {
+          return '<option value="' + esc(n) + '"' + (val === n ? ' selected' : '') + '>' + esc(n) + '</option>';
+        }).join('');
+        allNames.forEach(function (n) {
+          if (allowed.indexOf(n) >= 0) return;
+          opts += '<option value="' + esc(n) + '" disabled>' + esc(n) + ' (không được phân quyền)</option>';
+        });
+        if (!opts) opts = '<option value="">— Chưa được gán menu —</option>';
+      }
       return '<label>' + label + '<select name="' + name + '">' + opts + '</select></label>';
     }
     return '<label class="' + (name === 'summary' || type === 'url' ? 'span2' : '') + '">' + label +
@@ -2221,11 +2304,25 @@
         var pagePosts = list.slice((pageNo - 1) * pageSize, pageNo * pageSize);
         var rows = pagePosts.map(function (p) {
           var dt = (p.publishedAt || p.createdAt || p.updatedAt || '').toString().slice(0, 10);
+          var author = p.authorName || p.authorId || '';
+          var actions = '<span class="btn-group">';
+          if (canEditPostUi(p)) {
+            actions += '<button type="button" class="btn-sm" data-edit="' + esc(p.postId) + '">Sửa</button>';
+          }
+          if (hasPerm('canModerate') && String(p.status) === 'DRAFT') {
+            actions += '<button type="button" class="btn-sm btn-primary" data-approve="' + esc(p.postId) + '">Duyệt</button>';
+          }
+          if (canDeletePostUi(p)) {
+            actions += '<button type="button" class="btn-sm btn-danger" data-del="' + esc(p.postId) + '">Xóa</button>';
+          }
+          if (hasPerm('canModerate') && !canEditPostUi(p) && String(p.status) !== 'DRAFT') {
+            actions += '<button type="button" class="btn-sm" data-view="' + esc(p.postId) + '">Xem</button>';
+          }
+          actions += '</span>';
           return '<tr><td><b>' + esc(p.title) + '</b><div class="dim" style="font-size:11px">' +
-            esc(p.category || '') + ' · ' + esc(p.status || '') + ' · ' + esc(dt || '—') + '</div></td>' +
-            '<td class="actions"><span class="btn-group">' +
-            '<button type="button" class="btn-sm" data-edit="' + esc(p.postId) + '">Sửa</button>' +
-            '<button type="button" class="btn-sm btn-danger" data-del="' + esc(p.postId) + '">Xóa</button></span></td></tr>';
+            esc(p.category || '') + ' · ' + esc(p.status || '') + ' · ' + esc(dt || '—') +
+            (author ? (' · ' + esc(author)) : '') + '</div></td>' +
+            '<td class="actions">' + actions + '</td></tr>';
         }).join('');
         var pagerHtml = '';
         if (list.length > pageSize) {
@@ -2252,9 +2349,12 @@
         } else if (list.length) {
           pagerHtml = '<p class="pager-info-solo">Hiển thị ' + list.length + ' bài viết</p>';
         }
+        var newPostBtn = hasPerm('canWrite')
+          ? '<button type="button" class="btn btn-primary" id="btnNewPost">+ Viết bài</button>'
+          : '';
         setHtml('#workMain',
           '<div class="panel"><div class="toolbar"><h3 style="margin:0">Bài viết</h3>' +
-          '<button type="button" class="btn btn-primary" id="btnNewPost">+ Viết bài</button></div>' +
+          newPostBtn + '</div>' +
           '<div class="search-bar">' +
           '<input type="search" id="postSearch" placeholder="Tìm tiêu đề, danh mục…" value="' + esc(filter || '') + '">' +
           '<label class="dim">Từ <input type="date" id="dateFrom" value="' + esc(fromD) + '"></label>' +
@@ -2265,7 +2365,8 @@
             : '<div class="empty">Không có bài phù hợp.</div>') +
           pagerHtml +
           '<p class="dim" style="margin-top:10px">Lọc theo từ khóa và khoảng ngày đăng.</p></div>');
-        el('btnNewPost').onclick = function () { renderPostForm(null); };
+        var btnNew = el('btnNewPost');
+        if (btnNew) btnNew.onclick = function () { renderPostForm(null); };
         function rerun(nextPage) {
           draw(
             (el('postSearch') && el('postSearch').value) || '',
@@ -2296,6 +2397,20 @@
               .catch(function (e) { toast(e.message); });
           };
         });
+        $$('#workMain [data-approve]').forEach(function (b) {
+          b.onclick = function () {
+            if (!confirm('Duyệt bài này và công khai?')) return;
+            api('savePost', { postId: b.getAttribute('data-approve'), status: 'PUBLISHED' })
+              .then(function () { listCache.posts = null; listCache.postsAt = 0; toast('Đã duyệt công khai'); renderPostsList(); })
+              .catch(function (e) { toast(e.message); });
+          };
+        });
+        $$('#workMain [data-view]').forEach(function (b) {
+          b.onclick = function () {
+            var p = posts.find(function (x) { return x.postId === b.getAttribute('data-view'); });
+            if (p) renderPostForm(p);
+          };
+        });
       }
       draw('', '', '', 1);
     }).catch(function (e) {
@@ -2305,7 +2420,12 @@
 
   function renderPostForm(post) {
     post = post || {};
-    setText('#crumb', post.postId ? 'Sửa bài' : 'Viết bài mới');
+    // VP chỉ xem/duyệt, không mở form tạo mới
+    if (!post.postId && !hasPerm('canWrite')) {
+      toast('Nhóm của bạn không được viết bài mới.');
+      return renderPostsList();
+    }
+    setText('#crumb', post.postId ? (canEditPostUi(post) ? 'Sửa bài' : 'Xem bài') : 'Viết bài mới');
     var today = new Date().toISOString().slice(0, 10);
 
     // Tách ảnh, PDF, HTML embed từ contentHtml cũ để đưa vào form
@@ -2455,16 +2575,22 @@
 
       '<div class="form-section form-section-row">' +
       '<label class="field-inline">Trạng thái' +
-      '<select name="status">' +
+      '<select name="status"' + (!hasPerm('canWrite') && !hasPerm('canModerate') ? ' disabled' : '') + '>' +
       '<option value="DRAFT">Nháp</option>' +
       '<option value="PUBLISHED"' + (post.status === 'PUBLISHED' ? ' selected' : '') + '>Công khai</option>' +
       '</select></label>' +
       '<label class="check-inline"><input type="checkbox" name="pinned" value="true"' +
-      (post.pinned === true || String(post.pinned) === 'true' ? ' checked' : '') + '> Ghim bài</label>' +
+      (post.pinned === true || String(post.pinned) === 'true' ? ' checked' : '') +
+      (!hasPerm('canWrite') ? ' disabled' : '') + '> Ghim bài</label>' +
       '</div>' +
 
       '<div class="form-footer">' +
-      '<button class="btn btn-primary" type="submit">Lưu bài viết</button>' +
+      (hasPerm('canWrite') && canEditPostUi(post)
+        ? '<button class="btn btn-primary" type="submit">Lưu bài viết</button>'
+        : '') +
+      (hasPerm('canModerate') && post.postId && String(post.status) === 'DRAFT'
+        ? '<button class="btn btn-primary" type="button" id="btnApprovePost">Duyệt công khai</button>'
+        : '') +
       '<button class="btn btn-outline" type="button" id="btnCancelPost">Hủy</button>' +
       '</div></form></div>');
 
@@ -2758,6 +2884,20 @@
       });
     };
     el('btnCancelPost').onclick = function () { renderPostsList(); };
+    var btnAppr = el('btnApprovePost');
+    if (btnAppr) {
+      btnAppr.onclick = function () {
+        if (!post.postId) return;
+        if (!confirm('Duyệt bài này và công khai?')) return;
+        api('savePost', { postId: post.postId, status: 'PUBLISHED' })
+          .then(function () {
+            listCache.posts = null; listCache.postsAt = 0;
+            toast('Đã duyệt công khai');
+            renderPostsList();
+          })
+          .catch(function (err) { toast(err.message || 'Lỗi duyệt'); });
+      };
+    }
   }
 
   function stripHtml(html) {
@@ -3185,8 +3325,9 @@
   }
 
   function renderUsersCrud() {
-    if (!state.isAdmin) return toast('Chỉ quản trị');
+    if (!hasPerm('canManageUsers')) return toast('Bạn không có quyền quản lý tài khoản');
     var myToken = sideNavToken;
+    var isBghOnly = !state.isAdmin && hasPerm('canManageUsers');
     showWorkLoading('Tài khoản');
     var now = Date.now();
     var loader = (listCache.users && (now - listCache.usersAt) < LIST_CACHE_MS)
@@ -3197,21 +3338,29 @@
     loader.then(function (users) {
       if (myToken !== sideNavToken) return;
       var rows = (users || []).map(function (u) {
+        var canDel = state.isAdmin && u.userId !== 'U001';
         return '<tr><td>' + esc(u.username) + '</td><td>' + esc(u.fullName) + '</td><td>' + esc(u.groupCode) + '</td><td>' + esc(u.status) + '</td>' +
           '<td class="actions">' +
           '<button type="button" class="btn-sm" data-edit="' + esc(u.userId) + '">Sửa</button> ' +
-          (u.userId === 'U001' ? '' : '<button type="button" class="btn-sm btn-danger" data-del="' + esc(u.userId) + '">Xóa</button>') +
+          (canDel ? '<button type="button" class="btn-sm btn-danger" data-del="' + esc(u.userId) + '">Xóa</button>' : '') +
           '</td></tr>';
       }).join('');
+      var groupField = isBghOnly
+        ? ('<label>Nhóm<select name="groupCode">' +
+           '<option value="GV">GV — Giáo viên</option>' +
+           '<option value="VP">VP — Văn phòng</option>' +
+           '</select></label>')
+        : field('Nhóm', 'groupCode', 'GV');
       setHtml('#workMain',
         '<div class="panel"><h3>Tài khoản</h3>' +
+        (isBghOnly ? '<p class="dim">BGH được cấp tài khoản GV / VP và khóa (OFF) tài khoản. Không tạo ADMIN/BGH.</p>' : '') +
         '<div class="table-wrap"><table class="table"><thead><tr><th>Username</th><th>Họ tên</th><th>Nhóm</th><th>TT</th><th></th></tr></thead><tbody>' +
         rows + '</tbody></table></div>' +
         '<h4 style="margin-top:16px">Thêm / cập nhật</h4><form class="form" id="userForm">' +
         '<input type="hidden" name="userId" id="editUserId" value="">' +
         field('Username', 'username') + field('Họ tên', 'fullName') +
         field('Mật khẩu (để trống nếu không đổi)', 'password', '', 'password') +
-        field('Nhóm', 'groupCode', 'GV') +
+        groupField +
         field('Trạng thái', 'status', 'ON', 'select-status') +
         '<label class="span2"><button class="btn btn-primary" type="submit">Lưu tài khoản</button></label></form></div>');
       el('userForm').onsubmit = function (e) {
@@ -3219,13 +3368,24 @@
         var d = Object.fromEntries(new FormData(e.target));
         if (!d.userId) delete d.userId;
         if (!d.password) delete d.password;
-        api('saveUser', d).then(function () { toast('Đã lưu'); renderUsersCrud(); })
-          .catch(function (err) { toast(err.message); });
+        if (isBghOnly && d.groupCode && ['GV', 'VP'].indexOf(d.groupCode) < 0) {
+          toast('BGH chỉ được cấp nhóm GV hoặc VP');
+          return;
+        }
+        api('saveUser', d).then(function () {
+          listCache.users = null; listCache.usersAt = 0;
+          toast('Đã lưu');
+          renderUsersCrud();
+        }).catch(function (err) { toast(err.message); });
       };
       $$('#workMain [data-edit]').forEach(function (b) {
         b.onclick = function () {
           var u = users.find(function (x) { return x.userId === b.getAttribute('data-edit'); });
           if (!u) return;
+          if (isBghOnly && String(u.groupCode) === 'ADMIN') {
+            toast('Không được sửa tài khoản ADMIN');
+            return;
+          }
           el('editUserId').value = u.userId;
           var f = el('userForm');
           f.username.value = u.username || '';
@@ -3240,7 +3400,7 @@
         b.onclick = function () {
           if (!confirm('Xóa tài khoản này?')) return;
           api('deleteUser', { userId: b.getAttribute('data-del') })
-            .then(function () { toast('Đã xóa'); renderUsersCrud(); })
+            .then(function () { listCache.users = null; listCache.usersAt = 0; toast('Đã xóa'); renderUsersCrud(); })
             .catch(function (e) { toast(e.message); });
         };
       });
@@ -3579,7 +3739,7 @@
         // Thu hồi phiên vừa cấp nếu bước bootstrap thất bại.
         api('logout').catch(function () {});
         sessionStorage.removeItem('school_token');
-        state.token = ''; state.user = null; state.isAdmin = false;
+        state.token = ''; state.user = null; state.isAdmin = false; state.perms = defaultPerms(false);
       }
       setText('#loginErr', err.message || 'Đăng nhập không thành công.');
       if (el('password')) el('password').value = '';
@@ -3591,7 +3751,7 @@
   function onLogout() {
     api('logout').catch(function () {}).then(function () {
       sessionStorage.removeItem('school_token');
-      state.token = ''; state.user = null; state.isAdmin = false;
+      state.token = ''; state.user = null; state.isAdmin = false; state.perms = defaultPerms(false);
       showPublic();
       updatePublicAuthButton();
       toast('Đã đăng xuất');
