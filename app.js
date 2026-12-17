@@ -193,7 +193,9 @@
   }
 
   function canEditPostUi(p) {
-    if (!p) return hasPerm('canWrite');
+    // Bài mới chưa có postId/authorId: chỉ cần quyền viết bài của nhóm.
+    // Bài đã tồn tại: kiểm tra quyền sửa theo tác giả như trước.
+    if (!p || !p.postId) return hasPerm('canWrite');
     if (state.isAdmin || (state.user && state.user.groupCode === 'BGH')) return true;
     if (hasPerm('canWrite') && state.user && String(p.authorId) === String(state.user.userId)) return true;
     return false;
@@ -2264,23 +2266,23 @@
     if (type === 'select-cat') {
       var allowed = allowedCategoriesForWrite();
       var allNames = categoryNames();
-      var opts;
-      if (state.isAdmin || (state.user && state.user.groupCode === 'BGH') || !allowed.length) {
+      var elevated = state.isAdmin || (state.user && state.user.groupCode === 'BGH');
+      var opts = '';
+      if (elevated) {
         opts = allNames.map(function (n) {
           return '<option value="' + esc(n) + '"' + (val === n ? ' selected' : '') + '>' + esc(n) + '</option>';
         }).join('');
-      } else {
-        // Hiện menu được phép đăng trước; menu khác vẫn thấy nhưng disabled
+      } else if (allowed.length) {
+        // User thường chỉ nhìn thấy menu đã được cấp quyền đăng bài.
+        // Không đưa các menu chưa phân quyền vào danh sách lựa chọn.
+        var selected = allowed.indexOf(String(val || '')) >= 0 ? String(val) : allowed[0];
         opts = allowed.map(function (n) {
-          return '<option value="' + esc(n) + '"' + (val === n ? ' selected' : '') + '>' + esc(n) + '</option>';
+          return '<option value="' + esc(n) + '"' + (selected === n ? ' selected' : '') + '>' + esc(n) + '</option>';
         }).join('');
-        allNames.forEach(function (n) {
-          if (allowed.indexOf(n) >= 0) return;
-          opts += '<option value="' + esc(n) + '" disabled>' + esc(n) + ' (không được phân quyền)</option>';
-        });
-        if (!opts) opts = '<option value="">— Chưa được gán menu —</option>';
+      } else {
+        opts = '<option value="" selected disabled>— Chưa được cấp quyền đăng bài vào menu nào —</option>';
       }
-      return '<label>' + label + '<select name="' + name + '">' + opts + '</select></label>';
+      return '<label>' + label + '<select name="' + name + '"' + (!elevated && !allowed.length ? ' disabled' : '') + '>' + opts + '</select></label>';
     }
     return '<label class="' + (name === 'summary' || type === 'url' ? 'span2' : '') + '">' + label +
       '<input name="' + name + '" type="' + (type === 'url' ? 'url' : type) + '" value="' + esc(val) + '"></label>';
