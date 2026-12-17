@@ -156,14 +156,35 @@
     }
   };
 
-  function defaultPerms(isAdmin) {
+  function defaultPerms(isAdmin, groupCode) {
+    var g = String(groupCode || (isAdmin ? 'ADMIN' : '') || '').toUpperCase();
+    var isAdm = !!isAdmin || g === 'ADMIN';
+    var isBgh = g === 'BGH';
+    var isVp = g === 'VP';
+    var isGv = g === 'GV';
     return {
-      canWrite: !!isAdmin,
-      canModerate: !!isAdmin,
-      canManageUsers: !!isAdmin,
-      canDeleteAny: !!isAdmin,
+      canWrite: isAdm || isBgh || isGv,
+      canModerate: isAdm || isBgh || isVp,
+      canManageUsers: isAdm || isBgh,
+      canDeleteAny: isAdm || isBgh || isVp,
       allowedCategories: [],
-      groupCode: isAdmin ? 'ADMIN' : ''
+      groupCode: g
+    };
+  }
+
+  /** Gộp perms server + fallback theo groupCode (tránh BGH mất menu nếu deploy cũ) */
+  function mergePerms(d) {
+    var user = (d && d.user) || state.user || null;
+    var g = (user && user.groupCode) || (d && d.perms && d.perms.groupCode) || '';
+    var base = defaultPerms(!!(d && d.isAdmin), g);
+    var p = (d && d.perms) || {};
+    return {
+      canWrite: p.canWrite != null ? !!p.canWrite : base.canWrite,
+      canModerate: p.canModerate != null ? !!p.canModerate : base.canModerate,
+      canManageUsers: p.canManageUsers != null ? !!p.canManageUsers : base.canManageUsers,
+      canDeleteAny: p.canDeleteAny != null ? !!p.canDeleteAny : base.canDeleteAny,
+      allowedCategories: Array.isArray(p.allowedCategories) ? p.allowedCategories.slice() : [],
+      groupCode: String(p.groupCode || base.groupCode || g || '')
     };
   }
 
@@ -625,10 +646,7 @@
     if (withUser) {
       state.user = d.user || null;
       state.isAdmin = !!d.isAdmin;
-      state.perms = d.perms || defaultPerms(state.isAdmin);
-      if (state.user && state.user.groupCode && !state.perms.groupCode) {
-        state.perms.groupCode = state.user.groupCode;
-      }
+      state.perms = mergePerms(d);
     }
   }
 
@@ -1606,7 +1624,7 @@
         state.token = '';
         state.user = null;
         state.isAdmin = false;
-        state.perms = defaultPerms(false);
+        state.perms = defaultPerms(false, '');
         updatePublicAuthButton();
         openLogin();
       });
@@ -1626,7 +1644,7 @@
         updatePublicAuthButton();
       }).catch(function () {
         sessionStorage.removeItem('school_token');
-        state.token = ''; state.user = null; state.isAdmin = false; state.perms = defaultPerms(false);
+        state.token = ''; state.user = null; state.isAdmin = false; state.perms = defaultPerms(false, '');
         updatePublicAuthButton();
       });
     } else {
@@ -2150,6 +2168,7 @@
       if (state.isAdmin) {
         html += sideBtn('APPS', '▦', 'Ứng dụng');
         html += sideBtn('MENUS', '🔗', 'Menu trang chủ');
+        html += sideBtn('PERMS', '🛡', 'Phân quyền menu');
       }
       if (hasPerm('canManageUsers')) {
         html += sideBtn('USERS', '👤', 'Tài khoản');
@@ -2193,6 +2212,7 @@
     if (id === 'APPS') return renderAppsCrud();
     if (id === 'MENUS') return renderMenusCrud();
     if (id === 'USERS') return renderUsersCrud();
+    if (id === 'PERMS') return renderPermissionsCrud();
     if (id === 'CONFIG') return renderConfig();
   }
 
@@ -2208,6 +2228,7 @@
     }
     if (state.isAdmin) {
       cards += cardGo('MENUS', '🔗', 'Menu trang chủ', 'Mục công khai') +
+        cardGo('PERMS', '🛡', 'Phân quyền menu', 'Gán menu cho từng user') +
         cardGo('CONFIG', '⚙', 'Cấu hình & ảnh', 'Banner, gallery, liên hệ') +
         cardGo('APPS', '▦', 'Ứng dụng', 'Thêm · sửa · xóa');
     }
@@ -3324,7 +3345,142 @@
     };
   }
 
-  function renderUsersCrud() {
+  function renderPermissionsCrud() {
+    if (!state.isAdmin) return toast('Chỉ quản trị được phân quyền menu');
+    var myToken = sideNavToken;
+    showWorkLoading('Phân quyền menu');
+    setHtml('#workMain', '<div class="panel"><p class="dim">Đang tải phân quyền…</p></div>');
+
+    Promise.all([
+      api('listUsers'),
+      api('listMenusAdmin'),
+      api('listPermissions')
+    ]).then(function (arr) {
+      if (myToken !== sideNavToken) return;
+      var users = arr[0] || [];
+      var menus = (arr[1] || []).filter(function (m) { return String(m.status) !== 'OFF'; });
+      var perms = arr[2] || [];
+
+      // Chỉ gán cho user không phải ADMIN (ADMIN mặc định full)
+      var assignUsers = users.filter(function (u) {
+        return String(u.groupCode) !== 'ADMIN' && String(u.status) !== 'OFF';
+      });
+
+      function permKey(uid, mid) { return String(uid) + '|' + String(mid); }
+      var map = {};
+      perms.forEach(function (p) {
+        map[permKey(p.userId, p.menuId)] = {
+          canView: p.canView === true || String(p.canView).toLowerCase() === 'true' || String(p.canView) === '1',
+          canEdit: p.canEdit === true || String(p.canEdit).toLowerCase() === 'true' || String(p.canEdit) === '1',
+          canDelete: p.canDelete === true || String(p.canDelete).toLowerCase() === 'true' || String(p.canDelete) === '1'
+        };
+      });
+
+      var selectedUserId = (assignUsers[0] && assignUsers[0].userId) || '';
+
+      function draw() {
+        var uopts = assignUsers.map(function (u) {
+          return '<option value="' + esc(u.userId) + '"' +
+            (u.userId === selectedUserId ? ' selected' : '') + '>' +
+            esc((u.fullName || u.username) + ' (' + u.groupCode + ' — ' + u.username + ')') +
+            '</option>';
+        }).join('');
+
+        if (!assignUsers.length) {
+          setHtml('#workMain',
+            '<div class="panel"><h3>Phân quyền menu</h3>' +
+            '<p class="dim">Chưa có user nào (ngoài ADMIN) để gán quyền. Hãy tạo tài khoản GV/VP/BGH trước.</p></div>');
+          return;
+        }
+
+        var rows = menus.map(function (m) {
+          var k = permKey(selectedUserId, m.menuId);
+          var cur = map[k] || { canView: false, canEdit: false, canDelete: false };
+          return '<tr>' +
+            '<td><b>' + esc(m.title) + '</b><div class="dim" style="font-size:11px">' + esc(m.menuId) +
+            (m.parentId ? (' · cấp con của ' + esc(m.parentId)) : '') + '</div></td>' +
+            '<td style="text-align:center"><input type="checkbox" data-mid="' + esc(m.menuId) + '" data-f="canView"' + (cur.canView ? ' checked' : '') + '></td>' +
+            '<td style="text-align:center"><input type="checkbox" data-mid="' + esc(m.menuId) + '" data-f="canEdit"' + (cur.canEdit ? ' checked' : '') + ' title="Được đăng bài vào menu này"></td>' +
+            '<td style="text-align:center"><input type="checkbox" data-mid="' + esc(m.menuId) + '" data-f="canDelete"' + (cur.canDelete ? ' checked' : '') + ' title="(Dự phòng) xóa theo menu"></td>' +
+            '</tr>';
+        }).join('');
+
+        setHtml('#workMain',
+          '<div class="panel">' +
+          '<div class="toolbar"><h3 style="margin:0">Phân quyền menu</h3>' +
+          '<button type="button" class="btn btn-primary" id="btnSavePerms">Lưu phân quyền</button></div>' +
+          '<p class="dim">Chọn user → tick menu được <b>xem</b> / <b>đăng bài (canEdit)</b>. ' +
+          'GV chỉ đăng được vào menu có <b>Đăng bài</b>. BGH/VP không cần gán vẫn có quyền nhóm.</p>' +
+          '<label style="display:block;margin:12px 0 8px">User' +
+          '<select id="permUserSelect" style="display:block;width:100%;max-width:420px;margin-top:4px">' + uopts + '</select></label>' +
+          '<div class="table-wrap"><table class="table"><thead><tr>' +
+          '<th>Menu</th><th style="width:90px">Xem</th><th style="width:100px">Đăng bài</th><th style="width:90px">Xóa*</th>' +
+          '</tr></thead><tbody>' +
+          (rows || '<tr><td colspan="4">Chưa có menu. Hãy tạo menu trước.</td></tr>') +
+          '</tbody></table></div>' +
+          '<p class="dim" style="margin-top:10px">* Cột Xóa trên menu ít dùng — quyền xóa bài đang theo nhóm/author.</p>' +
+          '</div>');
+
+        el('permUserSelect').onchange = function () {
+          selectedUserId = el('permUserSelect').value;
+          draw();
+        };
+
+        // Khi tick "Đăng bài" → tự tick "Xem"
+        $$('#workMain input[type=checkbox]').forEach(function (cb) {
+          cb.onchange = function () {
+            if (cb.getAttribute('data-f') === 'canEdit' && cb.checked) {
+              var mid = cb.getAttribute('data-mid');
+              var viewCb = $('#workMain input[data-mid="' + mid + '"][data-f="canView"]');
+              if (viewCb) viewCb.checked = true;
+            }
+          };
+        });
+
+        el('btnSavePerms').onclick = function () {
+          var uid = el('permUserSelect').value;
+          if (!uid) return toast('Chưa chọn user');
+          var btn = el('btnSavePerms');
+          btn.disabled = true;
+          btn.textContent = 'Đang lưu…';
+          var byMid = {};
+          $$('#workMain input[type=checkbox][data-mid]').forEach(function (cb) {
+            var mid = cb.getAttribute('data-mid');
+            var f = cb.getAttribute('data-f');
+            if (!byMid[mid]) byMid[mid] = { canView: false, canEdit: false, canDelete: false };
+            byMid[mid][f] = !!cb.checked;
+          });
+          var jobs = menus.map(function (m) {
+            var cur = byMid[String(m.menuId)] || { canView: false, canEdit: false, canDelete: false };
+            if (cur.canEdit) cur.canView = true;
+            map[permKey(uid, m.menuId)] = cur;
+            return api('savePermission', {
+              userId: uid,
+              menuId: m.menuId,
+              canView: cur.canView,
+              canEdit: cur.canEdit,
+              canDelete: cur.canDelete
+            });
+          });
+          Promise.all(jobs).then(function () {
+            toast('Đã lưu phân quyền cho user');
+            btn.disabled = false;
+            btn.textContent = 'Lưu phân quyền';
+          }).catch(function (err) {
+            toast(err.message || 'Lỗi lưu phân quyền');
+            btn.disabled = false;
+            btn.textContent = 'Lưu phân quyền';
+          });
+        };
+      }
+
+      draw();
+    }).catch(function (e) {
+      setHtml('#workMain', '<div class="panel"><p class="err">' + esc(e.message) + '</p></div>');
+    });
+  }
+
+    function renderUsersCrud() {
     if (!hasPerm('canManageUsers')) return toast('Bạn không có quyền quản lý tài khoản');
     var myToken = sideNavToken;
     var isBghOnly = !state.isAdmin && hasPerm('canManageUsers');
@@ -3339,9 +3495,16 @@
       if (myToken !== sideNavToken) return;
       var rows = (users || []).map(function (u) {
         var canDel = state.isAdmin && u.userId !== 'U001';
+        var canLock = u.userId !== 'U001' && String(u.groupCode) !== 'ADMIN';
+        var lockBtn = canLock
+          ? (String(u.status) === 'OFF'
+              ? '<button type="button" class="btn-sm" data-unlock="' + esc(u.userId) + '">Mở khóa</button> '
+              : '<button type="button" class="btn-sm btn-danger" data-lock="' + esc(u.userId) + '">Khóa</button> ')
+          : '';
         return '<tr><td>' + esc(u.username) + '</td><td>' + esc(u.fullName) + '</td><td>' + esc(u.groupCode) + '</td><td>' + esc(u.status) + '</td>' +
           '<td class="actions">' +
           '<button type="button" class="btn-sm" data-edit="' + esc(u.userId) + '">Sửa</button> ' +
+          lockBtn +
           (canDel ? '<button type="button" class="btn-sm btn-danger" data-del="' + esc(u.userId) + '">Xóa</button>' : '') +
           '</td></tr>';
       }).join('');
@@ -3402,6 +3565,32 @@
           api('deleteUser', { userId: b.getAttribute('data-del') })
             .then(function () { listCache.users = null; listCache.usersAt = 0; toast('Đã xóa'); renderUsersCrud(); })
             .catch(function (e) { toast(e.message); });
+        };
+      });
+      function setUserStatus(userId, status) {
+        var u = users.find(function (x) { return x.userId === userId; });
+        if (!u) return;
+        api('saveUser', {
+          userId: u.userId,
+          username: u.username,
+          fullName: u.fullName,
+          groupCode: u.groupCode,
+          status: status
+        }).then(function () {
+          listCache.users = null; listCache.usersAt = 0;
+          toast(status === 'OFF' ? 'Đã khóa tài khoản' : 'Đã mở khóa tài khoản');
+          renderUsersCrud();
+        }).catch(function (e) { toast(e.message); });
+      }
+      $$('#workMain [data-lock]').forEach(function (b) {
+        b.onclick = function () {
+          if (!confirm('Khóa tài khoản này? User sẽ không đăng nhập được.')) return;
+          setUserStatus(b.getAttribute('data-lock'), 'OFF');
+        };
+      });
+      $$('#workMain [data-unlock]').forEach(function (b) {
+        b.onclick = function () {
+          setUserStatus(b.getAttribute('data-unlock'), 'ON');
         };
       });
     }).catch(function (e) {
@@ -3739,7 +3928,7 @@
         // Thu hồi phiên vừa cấp nếu bước bootstrap thất bại.
         api('logout').catch(function () {});
         sessionStorage.removeItem('school_token');
-        state.token = ''; state.user = null; state.isAdmin = false; state.perms = defaultPerms(false);
+        state.token = ''; state.user = null; state.isAdmin = false; state.perms = defaultPerms(false, '');
       }
       setText('#loginErr', err.message || 'Đăng nhập không thành công.');
       if (el('password')) el('password').value = '';
@@ -3751,7 +3940,7 @@
   function onLogout() {
     api('logout').catch(function () {}).then(function () {
       sessionStorage.removeItem('school_token');
-      state.token = ''; state.user = null; state.isAdmin = false; state.perms = defaultPerms(false);
+      state.token = ''; state.user = null; state.isAdmin = false; state.perms = defaultPerms(false, '');
       showPublic();
       updatePublicAuthButton();
       toast('Đã đăng xuất');
