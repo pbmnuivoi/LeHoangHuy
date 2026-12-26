@@ -15,6 +15,13 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
 @media(max-width:600px){.app{padding:12px}.top{align-items:flex-start;flex-direction:column}.preview-wrap{min-height:210px}.twocol{grid-template-columns:1fr 1fr}.panel-body{padding:12px}.timeline-actions{align-items:flex-start;flex-direction:column}}
 .ov{position:fixed;inset:0;z-index:99;background:#030812d9;display:grid;place-items:center;padding:20px}.ov>div{width:min(420px,100%);background:#142137;border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center}
 .au{margin-top:12px}.au input[type=range]{width:100%}.au label{display:block;margin:8px 0;font-size:13px}.mt{position:relative;height:14px;background:#0b1422;border-radius:8px;overflow:hidden}.mt i{position:absolute;top:0;bottom:0;background:#45d3a0}
+.tl{user-select:none}.ruler{display:flex;justify-content:space-between;font:11px monospace;color:var(--muted);margin-bottom:4px}
+.lane{position:relative;height:60px;background:#070d17;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px;touch-action:none;cursor:pointer}
+#thumbs{position:absolute;inset:0;width:100%;height:100%}
+.clipbox{position:absolute;top:0;bottom:0;border:2px solid #ffcc4d;border-radius:7px;box-shadow:0 0 0 2000px #000a;cursor:grab}
+#aClip{background:#0f4a3c;border-color:#45d3a0;box-shadow:none}#wave{width:100%;height:100%;display:block;pointer-events:none}
+.h{position:absolute;top:0;bottom:0;width:14px;background:#ffcc4d;cursor:ew-resize}.h.l{left:0}.h.r{right:0}#aClip .h{background:#45d3a0}
+#head{position:absolute;top:18px;bottom:8px;width:2px;background:#fff;pointer-events:none}
 </style>
 </head>
 <body>
@@ -52,7 +59,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
                 <button id="flipH">⇋ Lật ngang</button><button id="flipV">⇅ Lật dọc</button>
               </div>
             </div>
-            <div class="tool-group">
+            <div class="tool-group hidden">
               <h3>CẮT THEO THỜI GIAN</h3>
               <div class="twocol">
                 <div class="field"><label for="startTime">Bắt đầu (giây)</label><input id="startTime" type="number" min="0" step=".1" value="0"></div>
@@ -66,6 +73,16 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
             </div>
           </div>
         </div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Timeline cắt video & âm thanh</h2><span class="small muted" id="selInfo"></span></div>
+      <div class="timeline tl">
+        <div style="position:relative"><div class="ruler" id="ruler"></div>
+          <div class="lane" id="vLane"><canvas id="thumbs" width="960" height="60"></canvas><div class="clipbox hidden" id="vClip"><span class="h l"></span><span class="h r"></span></div></div>
+          <div class="lane" id="aLane"><span class="small muted" style="padding:8px;display:block" id="aEmpty">Chọn tệp nhạc ở mục Âm thanh để hiện sóng âm</span><div class="clipbox hidden" id="aClip"><canvas id="wave" width="600" height="56"></canvas><span class="h l"></span><span class="h r"></span></div></div>
+          <div id="head"></div></div>
+        <div class="btnrow"><button id="tPlay">⏯ Phát / dừng</button><button id="tIn">⇤ Đặt điểm đầu</button><button id="tOut">Đặt điểm cuối ⇥</button></div>
       </div>
     </section>
     <section class="panel">
@@ -86,7 +103,8 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
           <div class="field"><label for="fps">Tốc độ khung hình</label><select id="fps"><option value="30" selected>30 FPS</option><option value="60">60 FPS</option><option value="original">Giữ FPS gốc</option></select></div>
           <div class="field"><label for="quality">Chất lượng / mức nén</label><select id="quality"><option value="23">Cân bằng · CRF 23</option><option value="18">Chất lượng cao · CRF 18</option><option value="28">Nén mạnh · CRF 28</option><option value="32">Nén tối đa · CRF 32</option></select></div>
         </div>
-        <div class="field"><label for="preset">Tốc độ xử lý</label><select id="preset"><option value="ultrafast">Nhanh nhất (tệp có thể lớn hơn)</option><option value="veryfast" selected>Nhanh</option><option value="faster">Cân bằng</option><option value="fast">Chậm hơn, tối ưu dung lượng</option></select></div>
+        <div class="field"><label for="preset">Tốc độ xử lý</label><select id="preset"><option value="ultrafast" selected>Nhanh nhất (tệp có thể lớn hơn)</option><option value="veryfast">Nhanh</option><option value="faster">Cân bằng</option><option value="fast">Chậm hơn, tối ưu dung lượng</option></select></div>
+        <label class="notice" style="display:block;margin-bottom:10px"><input type="checkbox" id="fast" checked> <b>Chế độ nhanh</b>: cắt/ghép không mã hoá lại khi video cùng định dạng. Giữ nguyên độ phân giải, FPS, chất lượng gốc; điểm cắt có thể lệch vài giây.</label>
         <div id="compressHint" class="notice hidden">Chế độ nén sẽ ưu tiên giảm dung lượng. Chọn CRF cao hơn để nén mạnh hơn, nhưng chất lượng hình ảnh có thể giảm.</div>
         <div class="tool-group au"><h3>ÂM THANH</h3>
 <label><input type="checkbox" id="noAudio"> Bỏ âm thanh gốc của video</label>
@@ -94,10 +112,10 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
 <label>Thêm nhạc / âm thanh: <input type="file" id="musicFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg"></label>
 <div id="musicBox" class="hidden"><audio id="music" controls style="width:100%"></audio>
 <label>Âm lượng nhạc: <b id="musVolT"></b><input type="range" id="musVol" min="0" max="200" value="100"></label>
-<label>Lấy nhạc từ giây: <b id="mStartT"></b><input type="range" id="mStart" min="0" step="0.1" value="0"></label>
-<label>Đến giây: <b id="mEndT"></b><input type="range" id="mEnd" min="0" step="0.1"></label>
-<label>Chèn vào video tại giây: <b id="mAtT"></b><input type="range" id="mAt" min="0" step="0.1" value="0"></label>
-<div class="mt"><i id="mBar"></i></div>
+<label class="hidden">Lấy nhạc từ giây: <b id="mStartT"></b><input type="range" id="mStart" min="0" step="0.1" value="0"></label>
+<label class="hidden">Đến giây: <b id="mEndT"></b><input type="range" id="mEnd" min="0" step="0.1"></label>
+<label class="hidden">Chèn vào video tại giây: <b id="mAtT"></b><input type="range" id="mAt" min="0" step="0.1" value="0"></label>
+<div class="mt hidden"><i id="mBar"></i></div>
 <label><input type="checkbox" id="mLoop"> Lặp nhạc cho đến hết video</label>
 <button id="mFit">Khớp độ dài video</button> <button id="mRemove" class="danger">Bỏ nhạc</button></div></div>
         <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px"><button id="loadEngine" class="good">① Tải bộ xử lý video</button><button id="exportBtn" class="primary" disabled>② Xuất video</button></div>
@@ -108,7 +126,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
     </section>
   </main>
 </div>
-<div class="footer">Video Studio · Xử lý cục bộ bằng FFmpeg.wasm · Không gửi video lên máy chủ · Bản sửa 3</div>
+<div class="footer">Video Studio · Xử lý cục bộ bằng FFmpeg.wasm · Không gửi video lên máy chủ · Bản sửa 4</div>
 </div>
 
 <div class="ov hidden" id="ov" role="dialog" aria-modal="true"><div><h3 id="ovTitle">Đang xử lý…</h3><div class="progress"><div id="ovBar"></div></div><p id="ovText"></p><p class="small muted" id="ovTime"></p><button id="ovCancel" class="danger">Huỷ</button></div></div>
@@ -236,6 +254,15 @@ function outputArgs(inputName,outName,withTrim=true){
   if($('format').value==='mov')args.push('-f','mov');
   args.push(outName);return args;
 }
+const canCopy=()=>$('fast').checked&&state.mode==='edit'&&!state.rotation&&!state.flipH&&!state.flipV;
+let note='';
+async function signature(name){
+  const lines=[],on=({message})=>lines.push(message);
+  state.ffmpeg.on('log',on);await state.ffmpeg.exec(['-i',name]);state.ffmpeg.off('log',on);
+  const v=lines.find(l=>/Stream #.*Video:/.test(l))||'',a=lines.find(l=>/Stream #.*Audio:/.test(l))||'';
+  if(!/Video: h264/.test(v)||(a&&!/Audio: aac/.test(a)))return null;
+  return [v.match(/Video: h264( \([^)]*\))?/)[0],v.match(/\d{2,5}x\d{2,5}/)?.[0],v.match(/[\d.]+ tbn/)?.[0],a.match(/\d+ Hz, [^,]+/)?.[0]].join('|');
+}
 async function exportOne(){
   const item=current();if(!item)throw new Error('Bạn chưa chọn video.');
   const ext=$('format').value;const input='input_'+Date.now()+'.'+(item.file.name.split('.').pop()||'mp4');
@@ -245,6 +272,11 @@ async function exportOne(){
   const args=outputArgs(input,output,true);
   if(state.rotation===0&&!state.flipH&&!state.flipV&&$('startTime').value==='0'&&$('endTime').value===''&&$('resolution').value==='original'&&$('fps').value==='original'){
     // Still transcode to apply the selected compression / output container.
+  }
+  note='Đã mã hoá lại video.';
+  if(canCopy()&&await signature(input)){
+    const st=Number($('startTime').value)||0,en=Number($('endTime').value);
+    if(await state.ffmpeg.exec(['-y','-ss',String(st),'-i',input,...(en>st?['-t',String(en-st)]:[]),'-c','copy','-avoid_negative_ts','make_zero',output])===0){note='Chế độ nhanh: không mã hoá lại.';return {data:await state.ffmpeg.readFile(output),ext};}
   }
   await state.ffmpeg.exec(['-y',...args]);
   const data=await state.ffmpeg.readFile(output);
@@ -262,7 +294,29 @@ async function mergeVideos(){
   const list=names.map(n=>"file '"+n+"'").join('\n');
   await ff.writeFile('concat_list.txt',new TextEncoder().encode(list));
   const out='video_studio_merged.'+ext;
-  await ff.exec(['-y','-f','concat','-safe','0','-i','concat_list.txt','-vf',videoFilters(),'-c:v','libx264','-preset',$('preset').value,'-crf',$('quality').value,'-pix_fmt','yuv420p','-r',$('fps').value==='original'?'30':$('fps').value,'-c:a','aac','-b:a','128k',...(ext==='mp4'?['-movflags','+faststart']:['-f','mov']),out]);
+  note='Đã mã hoá lại video.';
+  if(canCopy()){
+    const sig=[];for(const n of names)sig.push(await signature(n));
+    if(sig[0]&&sig.every(x=>x===sig[0])&&await ff.exec(['-y','-f','concat','-safe','0','-i','concat_list.txt','-c','copy',out])===0){note='Chế độ nhanh: không mã hoá lại.';return {data:await ff.readFile(out),ext};}
+    note='Các video khác định dạng nên phải mã hoá lại.';setProgress(3,note);
+  }
+  // Chuẩn hoá từng video về cùng khung hình, FPS và âm thanh rồi mới nối
+  const r=$('resolution').value,h=r==='original'?720:Number(r),w=Math.round(h*16/9);
+  const vf=videoFilters().replace(getScale(),`scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2`)+($('fps').value==='original'?',fps=30':'');
+  const parts=[];
+  for(let i=0;i<names.length;i++){
+    setProgress(0,`Đang chuẩn hoá video ${i+1}/${names.length}…`);
+    const part=`part_${i}.mp4`;
+    const enc=['-vf',vf,'-c:v','libx264','-preset',$('preset').value,'-crf',$('quality').value,'-pix_fmt','yuv420p','-c:a','aac','-ar','44100','-ac','2','-video_track_timescale','90000',part];
+    const lines=[],on=({message})=>lines.push(message);
+    ff.on('log',on);await ff.exec(['-i',names[i]]);ff.off('log',on);
+    const hasAudio=lines.some(l=>/Stream #.*Audio:/.test(l));
+    const code=await ff.exec(hasAudio?['-y','-i',names[i],...enc]:['-y','-i',names[i],'-f','lavfi','-i','anullsrc=r=44100:cl=stereo','-shortest',...enc]);
+    if(code!==0)throw new Error('Không xử lý được video thứ '+(i+1)+'.');
+    parts.push(part);
+  }
+  await ff.writeFile('parts.txt',new TextEncoder().encode(parts.map(n=>"file '"+n+"'").join('\n')));
+  if(await ff.exec(['-y','-f','concat','-safe','0','-i','parts.txt','-c','copy',...(ext==='mp4'?['-movflags','+faststart']:['-f','mov']),out])!==0)throw new Error('Không ghép được video.');
   return {data:await ff.readFile(out),ext};
 }
 function showResult(data,ext,sourceSize){
@@ -272,7 +326,7 @@ function showResult(data,ext,sourceSize){
   const a=$('downloadLink');a.href=state.outputURL;a.download='video-da-xu-ly.'+ext;
   const outSize=data.byteLength;const diff=sourceSize?Math.round((1-outSize/sourceSize)*100):null;
   $('resultSummary').innerHTML=`<b>Hoàn tất!</b><br>Dung lượng đầu ra: ${fmtSize(outSize)}${sourceSize?`<br>Dung lượng đầu vào: ${fmtSize(sourceSize)}<br>Thay đổi dung lượng: <b>${diff>=0?diff+'% giảm':Math.abs(diff)+'% tăng'}</b>`:''}`;
-  $('result').style.display='block';setProgress(100,'Đã xử lý xong video.');
+  $('resultSummary').innerHTML+='<br>'+note;$('result').style.display='block';setProgress(100,'Đã xử lý xong video.');
 }
 let cancelled=false;
 async function run(title,job){
@@ -337,6 +391,63 @@ $('preview').addEventListener('loadedmetadata',syncAudio);
 $('preview').addEventListener('timeupdate',()=>{const v=$('preview');if(!musicFile||v.paused)return;let t=v.currentTime-num('mAt');const len=num('mEnd')-num('mStart');if($('mLoop').checked&&len>0&&t>0)t%=len;
   if(t<0||t>=len)return music.pause();if(Math.abs(music.currentTime-num('mStart')-t)>0.35)music.currentTime=num('mStart')+t;if(music.paused)music.play().catch(()=>{});});
 $('preview').addEventListener('pause',()=>music.pause());
+const dur=()=>current()?.duration||0;
+const inT=()=>num('startTime'), outT=()=>num('endTime')||dur();
+const clock=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+let peaks=null;
+function draw(){
+  const d=dur(),pc=x=>(d?x/d*100:0)+'%';
+  $('ruler').innerHTML=[0,.25,.5,.75,1].map(k=>`<span>${clock(d*k)}</span>`).join('');
+  $('vClip').classList.toggle('hidden',!d);$('vClip').style.left=pc(inT());$('vClip').style.width=pc(outT()-inT());
+  $('selInfo').textContent=d?`Chọn ${clock(inT())} → ${clock(outT())} (${clock(outT()-inT())})`:'';
+  const has=!!musicFile&&!!music.duration&&!!d;$('aClip').classList.toggle('hidden',!has);$('aEmpty').classList.toggle('hidden',has);
+  if(!has)return;
+  const s=num('mStart'),e=num('mEnd'),at=num('mAt');
+  $('aClip').style.left=pc(inT()+at);$('aClip').style.width=pc(e-s);
+  const g=$('wave').getContext('2d');g.clearRect(0,0,600,56);g.fillStyle='#8cf0cc';
+  if(peaks)for(let x=0;x<600;x+=3){const h=Math.max(1,peaks[Math.floor((s+(e-s)*x/600)/music.duration*(peaks.length-1))]*52||1);g.fillRect(x,28-h/2,2,h);}
+}
+function drag(lane,clip,apply){
+  lane.addEventListener('pointerdown',ev=>{
+    const d=dur();if(!d)return;
+    const w=lane.clientWidth,x0=ev.clientX,mode=ev.target.classList.contains('l')?'l':ev.target.classList.contains('r')?'r':clip.contains(ev.target)?'m':'seek';
+    const o={in:inT(),out:outT(),s:num('mStart'),e:num('mEnd'),at:num('mAt')};
+    if(mode==='seek'){$('preview').currentTime=(x0-lane.getBoundingClientRect().left)/w*d;return;}
+    lane.setPointerCapture(ev.pointerId);
+    lane.onpointermove=m=>{apply(mode,(m.clientX-x0)/w*d,o,d);syncAudio();draw();};
+    lane.onpointerup=lane.onpointercancel=()=>lane.onpointermove=null;
+  });
+}
+const lim=(x,a,b)=>Math.min(b,Math.max(a,x));
+drag($('vLane'),$('vClip'),(m,t,o,d)=>{let a=o.in,b=o.out;
+  if(m==='l')a=lim(o.in+t,0,b-.2);else if(m==='r')b=lim(o.out+t,a+.2,d);else{t=lim(t,-o.in,d-o.out);a+=t;b+=t;}
+  $('startTime').value=a?a.toFixed(2):'0';$('endTime').value=b.toFixed(2);$('preview').currentTime=m==='r'?b:a;});
+drag($('aLane'),$('aClip'),(m,t,o)=>{const len=outT()-inT();
+  if(m==='m')$('mAt').value=lim(o.at+t,0,len);
+  else if(m==='r')$('mEnd').value=lim(o.e+t,o.s+.2,music.duration);
+  else{t=lim(t,Math.max(-o.s,-o.at),o.e-o.s-.2);$('mStart').value=o.s+t;$('mAt').value=o.at+t;}});
+let thumbJob=0;
+function thumbs(){
+  const item=current(),g=$('thumbs').getContext('2d'),job=++thumbJob;g.clearRect(0,0,960,60);if(!item)return;
+  const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=item.url;let i=0;
+  const next=()=>v.currentTime=(i+.5)/10*v.duration;
+  v.onloadeddata=next;v.onseeked=()=>{if(job!==thumbJob)return;g.drawImage(v,i*96,0,96,60);if(++i<10)next();};
+}
+const pv=$('preview');
+pv.addEventListener('loadedmetadata',()=>{thumbs();setTimeout(draw);});
+pv.addEventListener('timeupdate',()=>{const d=dur();$('head').style.left=(d?pv.currentTime/d*100:0)+'%';});
+$('tPlay').onclick=()=>pv.paused?pv.play():pv.pause();
+$('tIn').onclick=()=>{$('startTime').value=lim(pv.currentTime,0,outT()-.2).toFixed(2);draw();};
+$('tOut').onclick=()=>{$('endTime').value=lim(pv.currentTime,inT()+.2,dur()).toFixed(2);draw();};
+for(const id of ['resetEdit','removeSelected','mRemove','mFit'])$(id).addEventListener('click',()=>setTimeout(()=>{if(!current()){thumbJob++;$('thumbs').getContext('2d').clearRect(0,0,960,60);}draw();}));
+$('mLoop').addEventListener('change',draw);
+music.addEventListener('loadedmetadata',()=>setTimeout(draw));
+$('musicFile').addEventListener('change',async e=>{peaks=null;const f=musicFile;if(!f)return;
+  try{const ac=new AudioContext(),buf=await ac.decodeAudioData(await f.arrayBuffer()),c=buf.getChannelData(0),n=1000,step=Math.floor(c.length/n)||1;
+    const out=Array.from({length:n},(_,i)=>{let m=0;for(let j=i*step;j<(i+1)*step&&j<c.length;j+=16)m=Math.max(m,Math.abs(c[j]));return m;});
+    ac.close();if(f===musicFile){peaks=out;draw();}}catch(err){console.warn(err);}
+});
+draw();
 syncAudio();
 window.addEventListener('beforeunload',()=>{state.files.forEach(x=>URL.revokeObjectURL(x.url));if(state.outputURL)URL.revokeObjectURL(state.outputURL);});
 </script>
