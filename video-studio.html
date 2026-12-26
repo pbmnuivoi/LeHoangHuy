@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Video Studio | Chỉnh sửa video trực tuyến</title>
+<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#263650;--text:#e8eef8;--muted:#91a2bb;--blue:#65a7ff;--green:#45d3a0;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#1c3760 0%,transparent 60%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#1b2a42;color:var(--text);transition:.15s}button:hover{border-color:#6aa9ff;background:#223956}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:linear-gradient(135deg,#2879e8,#4b9cff);border:0;color:white;font-weight:700}button.good{background:#123c38;border-color:#236e60;color:#8cf0cc}button.danger{color:#ff9aa8;border-color:#653443;background:#2d1b2a}.app{max-width:1440px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#2879e8,#7c5cff);font-size:22px}.brand h1{font-size:19px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#66778f}.dot.ready{background:var(--green);box-shadow:0 0 10px #45d3a077}.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px}.panel{background:linear-gradient(180deg,#142137,#101a2b);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 35px #0002}.panel-head{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-head h2{font-size:14px;margin:0}.panel-body{padding:16px}.muted{color:var(--muted)}.small{font-size:12px}.upload{border:1px dashed #49617f;border-radius:13px;padding:22px 12px;text-align:center;background:#0c1728}.upload strong{display:block;margin:8px 0 3px}.upload input{display:none}.file-list{margin-top:14px;display:grid;gap:8px;max-height:330px;overflow:auto}.file-item{display:flex;align-items:center;gap:9px;padding:9px;background:#17263c;border:1px solid #263a57;border-radius:10px}.file-item .fname{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.file-item .fsize{font-size:11px;color:var(--muted)}.file-item button{padding:4px 8px}.main{display:grid;gap:16px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}.preview-wrap{background:#070d17;border-radius:12px;min-height:300px;display:grid;place-items:center;position:relative;overflow:hidden}.preview-wrap video{display:block;max-width:100%;max-height:430px;width:auto;height:auto}.placeholder{text-align:center;color:#8092ac;padding:40px}.preview-meta{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:12px;color:var(--muted)}.tools{display:grid;gap:12px}.tool-group{background:#101d30;border:1px solid #263650;border-radius:12px;padding:12px}.tool-group h3{font-size:12px;margin:0 0 10px;color:#b8c8df}.btnrow{display:flex;flex-wrap:wrap;gap:7px}.btnrow button{padding:8px 10px;font-size:12px}.field{display:grid;gap:5px;margin-bottom:10px}.field label{font-size:12px;color:#aabbd2}.field input,.field select{width:100%;padding:9px 10px;border:1px solid #31435e;border-radius:9px;background:#0c1728;color:var(--text);outline:none}.field input:focus,.field select:focus{border-color:var(--blue)}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab{padding:8px 13px;border-radius:9px;background:#101c2d;color:#aabbd2}.tab.active{background:#234b79;border-color:#4b91e8;color:white}.timeline{padding:15px}.track{height:62px;background:#0b1627;border:1px solid #2a3d58;border-radius:10px;display:flex;align-items:center;gap:6px;padding:7px;overflow-x:auto}.clip{height:44px;min-width:105px;flex:1;background:linear-gradient(135deg,#245c99,#3579b8);border:1px solid #64a8ee;border-radius:7px;padding:5px 8px;display:flex;flex-direction:column;justify-content:center;cursor:grab}.clip.active{outline:2px solid #8bc3ff}.clip b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clip span{font-size:10px;color:#d7eaff}.timeline-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.progress{height:8px;background:#0b1422;border-radius:99px;overflow:hidden;margin:10px 0}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#3988f5,#45d3a0);transition:width .2s}.progress-text{font-size:12px;color:var(--muted)}.result{display:none;margin-top:12px;padding:12px;border:1px solid #276452;background:#102b2a;border-radius:11px}.result a{color:#8de9c9;font-weight:700}.notice{padding:10px 12px;border-radius:10px;background:#17263b;color:#aebfd5;font-size:12px}.notice.warn{background:#342a18;color:#f3d69b}.footer{text-align:center;color:#7386a1;font-size:11px;padding:18px 0 5px}.hidden{display:none!important}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.workspace{grid-template-columns:1fr}.file-list{max-height:200px}}
+@media(max-width:600px){.app{padding:12px}.top{align-items:flex-start;flex-direction:column}.preview-wrap{min-height:210px}.twocol{grid-template-columns:1fr 1fr}.panel-body{padding:12px}.timeline-actions{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><div class="logo">▶</div><div><h1>Video Studio</h1><p>Ghép · Cắt · Xoay · Nén video ngay trên trình duyệt</p></div></div>
+  <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Chưa tải bộ xử lý video</span></div>
+</header>
+<div class="layout">
+  <aside class="panel">
+    <div class="panel-head"><h2>Thư viện video</h2><span class="small muted" id="fileCount">0 tệp</span></div>
+    <div class="panel-body">
+      <label class="upload" for="fileInput" id="dropZone" style="display:block;cursor:pointer">
+        <div style="font-size:28px">＋</div><strong>Thêm video</strong><span class="muted small">Chọn hoặc kéo thả tệp vào đây</span>
+        <input id="fileInput" type="file" accept="video/*,.mov,.mp4,.mkv,.webm,.avi" multiple>
+      </label>
+      <div class="file-list" id="fileList"><div class="muted small" style="text-align:center;padding:18px">Chưa có video nào</div></div>
+      <div class="notice" style="margin-top:13px">Video được xử lý trên thiết bị của bạn, không tải lên máy chủ. Lần đầu tải FFmpeg có thể mất thời gian (khoảng vài chục MB).</div>
+    </div>
+  </aside>
+  <main class="main">
+    <section class="panel">
+      <div class="panel-head"><h2>Màn hình xem trước</h2><span class="small muted" id="previewName">Chưa chọn video</span></div>
+      <div class="panel-body">
+        <div class="workspace">
+          <div>
+            <div class="preview-wrap" id="previewWrap"><div class="placeholder">🎬<br><br>Thêm video để bắt đầu chỉnh sửa</div><video id="preview" controls class="hidden"></video></div>
+            <div class="preview-meta"><span id="videoInfo">Thông tin video sẽ hiển thị tại đây</span><span id="durationInfo">00:00</span></div>
+          </div>
+          <div class="tools">
+            <div class="tool-group">
+              <h3>CHỈNH SỬA</h3>
+              <div class="btnrow">
+                <button id="rotateLeft" title="Xoay trái 90°">↶ 90°</button><button id="rotateRight" title="Xoay phải 90°">↷ 90°</button>
+                <button id="flipH">⇋ Lật ngang</button><button id="flipV">⇅ Lật dọc</button>
+              </div>
+            </div>
+            <div class="tool-group">
+              <h3>CẮT THEO THỜI GIAN</h3>
+              <div class="twocol">
+                <div class="field"><label for="startTime">Bắt đầu (giây)</label><input id="startTime" type="number" min="0" step=".1" value="0"></div>
+                <div class="field"><label for="endTime">Kết thúc (giây)</label><input id="endTime" type="number" min="0" step=".1" placeholder="Hết video"></div>
+              </div>
+              <button id="setEnd" style="width:100%">Lấy thời điểm hiện tại làm điểm kết thúc</button>
+            </div>
+            <div class="tool-group">
+              <h3>THAO TÁC NHANH</h3>
+              <div class="btnrow"><button id="resetEdit">↺ Đặt lại chỉnh sửa</button><button id="removeSelected" class="danger">Xóa khỏi danh sách</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Dòng thời gian ghép video</h2><span class="small muted">Kéo thả để sắp xếp</span></div>
+      <div class="timeline">
+        <div class="track" id="timeline"><span class="muted small">Thêm từ 2 video trở lên để ghép</span></div>
+        <div class="timeline-actions"><span class="small muted">Thứ tự từ trái sang phải là thứ tự ghép.</span><button id="mergeBtn" class="primary" disabled>⇢ Ghép các video</button></div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Xuất video & nén video</h2><span class="small muted">MP4 / MOV</span></div>
+      <div class="panel-body">
+        <div class="tabs"><button class="tab active" data-mode="edit">Xuất video đã chỉnh sửa</button><button class="tab" data-mode="compress">Nén video</button></div>
+        <div style="height:14px"></div>
+        <div class="twocol">
+          <div class="field"><label for="format">Định dạng</label><select id="format"><option value="mp4">MP4 (khuyên dùng)</option><option value="mov">MOV (QuickTime)</option></select></div>
+          <div class="field"><label for="resolution">Độ phân giải</label><select id="resolution"><option value="360">360p · 640 × 360</option><option value="720" selected>720p · 1280 × 720</option><option value="1080">1080p · 1920 × 1080</option><option value="original">Giữ độ phân giải gốc</option></select></div>
+          <div class="field"><label for="fps">Tốc độ khung hình</label><select id="fps"><option value="30" selected>30 FPS</option><option value="60">60 FPS</option><option value="original">Giữ FPS gốc</option></select></div>
+          <div class="field"><label for="quality">Chất lượng / mức nén</label><select id="quality"><option value="23">Cân bằng · CRF 23</option><option value="18">Chất lượng cao · CRF 18</option><option value="28">Nén mạnh · CRF 28</option><option value="32">Nén tối đa · CRF 32</option></select></div>
+        </div>
+        <div class="field"><label for="preset">Tốc độ xử lý</label><select id="preset"><option value="ultrafast">Nhanh nhất (tệp có thể lớn hơn)</option><option value="veryfast" selected>Nhanh</option><option value="faster">Cân bằng</option><option value="fast">Chậm hơn, tối ưu dung lượng</option></select></div>
+        <div id="compressHint" class="notice hidden">Chế độ nén sẽ ưu tiên giảm dung lượng. Chọn CRF cao hơn để nén mạnh hơn, nhưng chất lượng hình ảnh có thể giảm.</div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px"><button id="loadEngine" class="good">① Tải bộ xử lý video</button><button id="exportBtn" class="primary" disabled>② Xuất video</button></div>
+        <div class="progress"><div id="progressBar"></div></div><div class="progress-text" id="progressText">Chưa có tác vụ nào.</div>
+        <div class="result" id="result"><div id="resultSummary"></div><div style="margin-top:8px"><a id="downloadLink" href="#" download="video-output.mp4">Tải video đã xử lý ↓</a></div></div>
+        <div class="notice warn" style="margin-top:13px">Lưu ý: xử lý video 1080p/60 FPS hoặc video dài có thể tiêu tốn nhiều RAM và thời gian. Nên thử video ngắn trước. Không đóng tab khi đang xử lý.</div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="footer">Video Studio · Xử lý cục bộ bằng FFmpeg.wasm · Không gửi video lên máy chủ</div>
+</div>
+
+<script type="module">
+const { createFFmpeg, fetchFile } = window.FFmpeg || {};
+
+const $ = id => document.getElementById(id);
+const state = { files: [], selected: -1, ffmpeg: null, loaded: false, mode: 'edit', rotation: 0, flipH: false, flipV: false, outputURL: null, busy: false };
+const fmtSize = n => n < 1024*1024 ? (n/1024).toFixed(0)+' KB' : (n/1024/1024).toFixed(2)+' MB';
+const safeName = s => s.replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'') || 'video';
+const setStatus = (s,ready=false) => { $('statusText').textContent=s; $('statusDot').className='dot'+(ready?' ready':''); };
+const setProgress = (p,t) => { $('progressBar').style.width=Math.max(0,Math.min(100,p))+'%'; $('progressText').textContent=t; };
+const current = () => state.files[state.selected] || null;
+
+function renderFiles(){
+  $('fileCount').textContent=state.files.length+' tệp';
+  const list=$('fileList'); list.innerHTML='';
+  if(!state.files.length){list.innerHTML='<div class="muted small" style="text-align:center;padding:18px">Chưa có video nào</div>';}
+  state.files.forEach((item,i)=>{
+    const row=document.createElement('div'); row.className='file-item';
+    row.innerHTML=`<span>🎞</span><span class="fname" title="${item.file.name.replace(/"/g,'&quot;')}">${item.file.name.replace(/</g,'&lt;')}</span><span class="fsize">${fmtSize(item.file.size)}</span><button title="Chọn video">●</button>`;
+    row.style.borderColor=i===state.selected?'#65a7ff':'#263a57';
+    row.querySelector('button').onclick=()=>selectFile(i);
+    row.onclick=e=>{if(e.target.tagName!=='BUTTON')selectFile(i)};
+    list.appendChild(row);
+  });
+  renderTimeline();
+  $('mergeBtn').disabled=state.files.length<2||state.busy;
+  $('exportBtn').disabled=!state.files.length||!state.loaded||state.busy;
+}
+function renderTimeline(){
+  const el=$('timeline');el.innerHTML='';
+  if(state.files.length<2){el.innerHTML='<span class="muted small">Thêm từ 2 video trở lên để ghép</span>';return;}
+  state.files.forEach((it,i)=>{
+    const c=document.createElement('div');c.className='clip'+(i===state.selected?' active':'');c.draggable=true;
+    c.innerHTML=`<b>${it.file.name.replace(/</g,'&lt;')}</b><span>${it.duration?it.duration.toFixed(1)+' giây':'Video'}</span>`;
+    c.onclick=()=>selectFile(i);
+    c.ondragstart=e=>{e.dataTransfer.setData('text/plain',String(i));};
+    c.ondragover=e=>e.preventDefault();
+    c.ondrop=e=>{e.preventDefault();const from=Number(e.dataTransfer.getData('text/plain'));const to=i;if(from===to||!Number.isInteger(from))return;const moved=state.files.splice(from,1)[0];state.files.splice(to,0,moved);if(state.selected===from)state.selected=to;else if(from<state.selected&&to>=state.selected)state.selected--;else if(from>state.selected&&to<=state.selected)state.selected++;renderFiles();};
+    el.appendChild(c);
+  });
+}
+function selectFile(i){
+  state.selected=i;state.rotation=0;state.flipH=false;state.flipV=false;
+  const item=current();if(!item)return;
+  const v=$('preview');v.src=item.url;v.classList.remove('hidden');$('previewWrap').querySelector('.placeholder')?.classList.add('hidden');
+  $('previewName').textContent=item.file.name;$('videoInfo').textContent=fmtSize(item.file.size);
+  $('durationInfo').textContent=item.duration?item.duration.toFixed(2)+' giây':'';
+  $('startTime').value='0';$('endTime').value=item.duration?item.duration.toFixed(2):'';
+  v.onloadedmetadata=()=>{$('videoInfo').textContent=`${v.videoWidth} × ${v.videoHeight} · ${fmtSize(item.file.size)}`;$('durationInfo').textContent=v.duration.toFixed(2)+' giây';item.duration=v.duration;renderTimeline();};
+  renderFiles();
+}
+function addFiles(files){
+  [...files].filter(f=>f.type.startsWith('video/')||/\.(mp4|mov|mkv|webm|avi|m4v)$/i.test(f.name)).forEach(file=>{
+    const url=URL.createObjectURL(file);const item={file,url,duration:0};state.files.push(item);
+    const probe=document.createElement('video');probe.preload='metadata';probe.src=url;probe.onloadedmetadata=()=>{item.duration=probe.duration;renderTimeline();};
+  });
+  if(state.selected<0&&state.files.length)selectFile(0);else renderFiles();
+}
+$('fileInput').addEventListener('change',e=>{addFiles(e.target.files);e.target.value='';});
+const dz=$('dropZone');dz.addEventListener('dragover',e=>{e.preventDefault();dz.style.borderColor='#65a7ff'});dz.addEventListener('dragleave',()=>dz.style.borderColor='#49617f');dz.addEventListener('drop',e=>{e.preventDefault();dz.style.borderColor='#49617f';addFiles(e.dataTransfer.files);});
+$('setEnd').onclick=()=>{const v=$('preview');if(Number.isFinite(v.currentTime))$('endTime').value=v.currentTime.toFixed(2);};
+$('rotateLeft').onclick=()=>state.rotation=(state.rotation+270)%360;
+$('rotateRight').onclick=()=>state.rotation=(state.rotation+90)%360;
+$('flipH').onclick=()=>state.flipH=!state.flipH;
+$('flipV').onclick=()=>state.flipV=!state.flipV;
+$('resetEdit').onclick=()=>{state.rotation=0;state.flipH=false;state.flipV=false;$('startTime').value='0';$('endTime').value=current()?.duration||'';};
+$('removeSelected').onclick=()=>{if(state.selected<0)return;const old=state.files.splice(state.selected,1)[0];URL.revokeObjectURL(old.url);state.selected=-1;if(state.files.length)selectFile(0);else{$('preview').classList.add('hidden');$('previewName').textContent='Chưa chọn video';$('videoInfo').textContent='Thông tin video sẽ hiển thị tại đây';renderFiles();}};
+document.querySelectorAll('.tab').forEach(tab=>tab.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===tab));state.mode=tab.dataset.mode;$('compressHint').classList.toggle('hidden',state.mode!=='compress');$('exportBtn').textContent=state.mode==='compress'?'② Nén video':'② Xuất video';});
+
+async function loadEngine(){
+  if(state.loaded)return;
+  $('loadEngine').disabled=true;setStatus('Đang tải FFmpeg…');setProgress(3,'Đang tải bộ xử lý video (lần đầu có thể mất một lúc)…');
+  try{
+    if(!createFFmpeg) throw new Error('Không tải được thư viện FFmpeg từ CDN.');
+    const ffmpeg=createFFmpeg({log:true,corePath:'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js'});
+    ffmpeg.setProgress(({ratio})=>setProgress(Math.round(ratio*100),'Đang xử lý video… '+Math.round(ratio*100)+'%'));
+    ffmpeg.setLogger(({message})=>{if(message&&/error/i.test(message))console.warn(message);});
+    await ffmpeg.load();state.ffmpeg=ffmpeg;state.loaded=true;setStatus('Bộ xử lý đã sẵn sàng',true);setProgress(0,'Đã tải xong FFmpeg. Có thể xuất video.');$('loadEngine').textContent='✓ Đã tải bộ xử lý';renderFiles();
+  }catch(err){console.error(err);setStatus('Không tải được bộ xử lý');setProgress(0,'Lỗi tải FFmpeg. Hãy kiểm tra kết nối Internet hoặc thử trình duyệt Chrome/Edge mới.');$('loadEngine').disabled=false;alert('Không tải được FFmpeg: '+err.message);}
+}
+$('loadEngine').onclick=loadEngine;
+
+function getScale(){
+  const r=$('resolution').value;
+  if(r==='original')return 'scale=trunc(iw/2)*2:trunc(ih/2)*2';
+  const h=Number(r),w=Math.round(h*16/9);
+  return `scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2`;
+}
+function videoFilters(){
+  const f=[getScale()];
+  if(state.rotation===90)f.push('transpose=1');
+  if(state.rotation===180)f.push('hflip','vflip');
+  if(state.rotation===270)f.push('transpose=2');
+  if(state.flipH)f.push('hflip');if(state.flipV)f.push('vflip');
+  if($('fps').value!=='original')f.push('fps='+$('fps').value);
+  f.push('setsar=1');
+  return f.join(',');
+}
+function outputArgs(inputName,outName,withTrim=true){
+  const args=['-i',inputName];
+  const start=Math.max(0,Number($('startTime').value)||0);
+  const end=Number($('endTime').value);
+  if(withTrim&&start>0)args.unshift('-ss',String(start));
+  if(withTrim&&Number.isFinite(end)&&end>start)args.push('-t',String(end-start));
+  args.push('-vf',videoFilters(),'-c:v','libx264','-preset',$('preset').value,'-crf',$('quality').value,'-pix_fmt','yuv420p');
+  if($('fps').value!=='original')args.push('-r',$('fps').value);
+  args.push('-c:a','aac','-b:a','128k','-movflags','+faststart');
+  if($('format').value==='mov')args.push('-f','mov');
+  args.push(outName);return args;
+}
+async function exportOne(){
+  const item=current();if(!item)throw new Error('Bạn chưa chọn video.');
+  const ext=$('format').value;const input='input_'+Date.now()+'.'+(item.file.name.split('.').pop()||'mp4');
+  const output='video_studio_output.'+ext;
+  setProgress(2,'Đang đưa video vào bộ xử lý…');
+  await state.ffmpeg.FS('writeFile',input,await fetchFile(item.file));
+  const args=outputArgs(input,output,true);
+  if(state.rotation===0&&!state.flipH&&!state.flipV&&$('startTime').value==='0'&&$('endTime').value===''&&$('resolution').value==='original'&&$('fps').value==='original'){
+    // Still transcode to apply the selected compression / output container.
+  }
+  const code=await state.ffmpeg.run(...args);
+  if(code!==0)throw new Error('FFmpeg không thể xử lý tệp này (mã '+code+').');
+  const data=state.ffmpeg.FS('readFile',output);
+  return {data,ext};
+}
+async function mergeVideos(){
+  const ff=state.ffmpeg,ext=$('format').value;
+  setProgress(2,'Đang chuẩn bị ghép video…');
+  const names=[];
+  for(let i=0;i<state.files.length;i++){
+    const item=state.files[i],name='merge_'+i+'.'+(item.file.name.split('.').pop()||'mp4');
+    await ff.FS('writeFile',name,await fetchFile(item.file));names.push(name);
+  }
+  // Concat demuxer works best when source clips have compatible streams/codecs.
+  const list=names.map(n=>"file '"+n+"'").join('\n');
+  await ff.FS('writeFile','concat_list.txt',new TextEncoder().encode(list));
+  const out='video_studio_merged.'+ext;
+  const code=await ff.run('-f','concat','-safe','0','-i','concat_list.txt','-vf',videoFilters(),'-c:v','libx264','-preset',$('preset').value,'-crf',$('quality').value,'-pix_fmt','yuv420p','-r',$('fps').value==='original'?'30':$('fps').value,'-c:a','aac','-b:a','128k',...(ext==='mp4'?['-movflags','+faststart']:['-f','mov']),out);
+  if(code!==0)throw new Error('Không ghép được. Hãy thử các video cùng định dạng, độ phân giải và tốc độ khung hình.');
+  return {data:ff.FS('readFile',out),ext};
+}
+function showResult(data,ext,sourceSize){
+  if(state.outputURL)URL.revokeObjectURL(state.outputURL);
+  const mime=ext==='mov'?'video/quicktime':'video/mp4';
+  state.outputURL=URL.createObjectURL(new Blob([data.buffer],{type:mime}));
+  const a=$('downloadLink');a.href=state.outputURL;a.download='video-da-xu-ly.'+ext;
+  const outSize=data.byteLength;const diff=sourceSize?Math.round((1-outSize/sourceSize)*100):null;
+  $('resultSummary').innerHTML=`<b>Hoàn tất!</b><br>Dung lượng đầu ra: ${fmtSize(outSize)}${sourceSize?`<br>Dung lượng đầu vào: ${fmtSize(sourceSize)}<br>Thay đổi dung lượng: <b>${diff>=0?diff+'% giảm':Math.abs(diff)+'% tăng'}</b>`:''}`;
+  $('result').style.display='block';setProgress(100,'Đã xử lý xong video.');
+}
+$('mergeBtn').onclick=async()=>{
+  if(state.busy)return;
+  try{state.busy=true;renderFiles();await loadEngine();const total=state.files.reduce((s,x)=>s+x.file.size,0);const res=await mergeVideos();showResult(res.data,res.ext,total);}
+  catch(e){console.error(e);setProgress(0,e.message);alert(e.message);}
+  finally{state.busy=false;renderFiles();}
+};
+$('exportBtn').onclick=async()=>{
+  if(state.busy)return;
+  try{
+    state.busy=true;renderFiles();if(!state.loaded)await loadEngine();
+    const item=current();const res=await exportOne();showResult(res.data,res.ext,item.file.size);
+  }catch(e){console.error(e);setProgress(0,e.message);alert(e.message);}
+  finally{state.busy=false;renderFiles();}
+};
+window.addEventListener('beforeunload',()=>{state.files.forEach(x=>URL.revokeObjectURL(x.url));if(state.outputURL)URL.revokeObjectURL(state.outputURL);});
+</script>
+</body>
+</html>
