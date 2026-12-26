@@ -178,7 +178,15 @@ async function loadEngine(){
     const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
     const coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');
     const wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');
-    await ffmpeg.load({coreURL,wasmURL});
+    // Trình duyệt không cho tạo Worker trực tiếp từ CDN khác tên miền,
+    // nên tải file worker về dưới dạng blob: rồi mới tạo Worker.
+    const workerURL=await toBlobURL('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js','text/javascript');
+    const NativeWorker=window.Worker;
+    let loading;
+    window.Worker=class extends NativeWorker{constructor(){super(workerURL);}};
+    try{loading=ffmpeg.load({coreURL,wasmURL});}
+    finally{window.Worker=NativeWorker;}
+    await loading;
     state.ffmpeg=ffmpeg;state.loaded=true;setStatus('Bộ xử lý đã sẵn sàng',true);setProgress(0,'Đã tải xong FFmpeg một luồng. Có thể xuất video.');$('loadEngine').textContent='✓ Đã tải bộ xử lý';renderFiles();
   }catch(err){console.error(err);setStatus('Không tải được bộ xử lý');setProgress(0,'Lỗi tải FFmpeg. Hãy kiểm tra kết nối Internet hoặc thử trình duyệt Chrome/Edge mới.');$('loadEngine').disabled=false;alert('Không tải được FFmpeg: '+err.message);}
 }
@@ -252,14 +260,14 @@ function showResult(data,ext,sourceSize){
 }
 $('mergeBtn').onclick=async()=>{
   if(state.busy)return;
-  try{state.busy=true;renderFiles();await loadEngine();const total=state.files.reduce((s,x)=>s+x.file.size,0);const res=await mergeVideos();showResult(res.data,res.ext,total);}
+  try{state.busy=true;renderFiles();await loadEngine();if(!state.loaded)return;const total=state.files.reduce((s,x)=>s+x.file.size,0);const res=await mergeVideos();showResult(res.data,res.ext,total);}
   catch(e){console.error(e);setProgress(0,e.message);alert(e.message);}
   finally{state.busy=false;renderFiles();}
 };
 $('exportBtn').onclick=async()=>{
   if(state.busy)return;
   try{
-    state.busy=true;renderFiles();if(!state.loaded)await loadEngine();
+    state.busy=true;renderFiles();if(!state.loaded)await loadEngine();if(!state.loaded)return;
     const item=current();const res=await exportOne();showResult(res.data,res.ext,item.file.size);
   }catch(e){console.error(e);setProgress(0,e.message);alert(e.message);}
   finally{state.busy=false;renderFiles();}
