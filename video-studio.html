@@ -13,6 +13,8 @@
 button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#1b2a42;color:var(--text);transition:.15s}button:hover{border-color:#6aa9ff;background:#223956}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:linear-gradient(135deg,#2879e8,#4b9cff);border:0;color:white;font-weight:700}button.good{background:#123c38;border-color:#236e60;color:#8cf0cc}button.danger{color:#ff9aa8;border-color:#653443;background:#2d1b2a}.app{max-width:1440px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#2879e8,#7c5cff);font-size:22px}.brand h1{font-size:19px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#66778f}.dot.ready{background:var(--green);box-shadow:0 0 10px #45d3a077}.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px}.panel{background:linear-gradient(180deg,#142137,#101a2b);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 35px #0002}.panel-head{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-head h2{font-size:14px;margin:0}.panel-body{padding:16px}.muted{color:var(--muted)}.small{font-size:12px}.upload{border:1px dashed #49617f;border-radius:13px;padding:22px 12px;text-align:center;background:#0c1728}.upload strong{display:block;margin:8px 0 3px}.upload input{display:none}.file-list{margin-top:14px;display:grid;gap:8px;max-height:330px;overflow:auto}.file-item{display:flex;align-items:center;gap:9px;padding:9px;background:#17263c;border:1px solid #263a57;border-radius:10px}.file-item .fname{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.file-item .fsize{font-size:11px;color:var(--muted)}.file-item button{padding:4px 8px}.main{display:grid;gap:16px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}.preview-wrap{background:#070d17;border-radius:12px;min-height:300px;display:grid;place-items:center;position:relative;overflow:hidden}.preview-wrap video{display:block;max-width:100%;max-height:430px;width:auto;height:auto}.placeholder{text-align:center;color:#8092ac;padding:40px}.preview-meta{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:12px;color:var(--muted)}.tools{display:grid;gap:12px}.tool-group{background:#101d30;border:1px solid #263650;border-radius:12px;padding:12px}.tool-group h3{font-size:12px;margin:0 0 10px;color:#b8c8df}.btnrow{display:flex;flex-wrap:wrap;gap:7px}.btnrow button{padding:8px 10px;font-size:12px}.field{display:grid;gap:5px;margin-bottom:10px}.field label{font-size:12px;color:#aabbd2}.field input,.field select{width:100%;padding:9px 10px;border:1px solid #31435e;border-radius:9px;background:#0c1728;color:var(--text);outline:none}.field input:focus,.field select:focus{border-color:var(--blue)}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab{padding:8px 13px;border-radius:9px;background:#101c2d;color:#aabbd2}.tab.active{background:#234b79;border-color:#4b91e8;color:white}.timeline{padding:15px}.track{height:62px;background:#0b1627;border:1px solid #2a3d58;border-radius:10px;display:flex;align-items:center;gap:6px;padding:7px;overflow-x:auto}.clip{height:44px;min-width:105px;flex:1;background:linear-gradient(135deg,#245c99,#3579b8);border:1px solid #64a8ee;border-radius:7px;padding:5px 8px;display:flex;flex-direction:column;justify-content:center;cursor:grab}.clip.active{outline:2px solid #8bc3ff}.clip b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clip span{font-size:10px;color:#d7eaff}.timeline-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.progress{height:8px;background:#0b1422;border-radius:99px;overflow:hidden;margin:10px 0}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#3988f5,#45d3a0);transition:width .2s}.progress-text{font-size:12px;color:var(--muted)}.result{display:none;margin-top:12px;padding:12px;border:1px solid #276452;background:#102b2a;border-radius:11px}.result a{color:#8de9c9;font-weight:700}.notice{padding:10px 12px;border-radius:10px;background:#17263b;color:#aebfd5;font-size:12px}.notice.warn{background:#342a18;color:#f3d69b}.footer{text-align:center;color:#7386a1;font-size:11px;padding:18px 0 5px}.hidden{display:none!important}
 @media(max-width:980px){.layout{grid-template-columns:1fr}.workspace{grid-template-columns:1fr}.file-list{max-height:200px}}
 @media(max-width:600px){.app{padding:12px}.top{align-items:flex-start;flex-direction:column}.preview-wrap{min-height:210px}.twocol{grid-template-columns:1fr 1fr}.panel-body{padding:12px}.timeline-actions{align-items:flex-start;flex-direction:column}}
+.ov{position:fixed;inset:0;z-index:99;background:#030812d9;display:grid;place-items:center;padding:20px}.ov>div{width:min(420px,100%);background:#142137;border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center}
+.au{margin-top:12px}.au input[type=range]{width:100%}.au label{display:block;margin:8px 0;font-size:13px}.mt{position:relative;height:14px;background:#0b1422;border-radius:8px;overflow:hidden}.mt i{position:absolute;top:0;bottom:0;background:#45d3a0}
 </style>
 </head>
 <body>
@@ -86,6 +88,18 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
         </div>
         <div class="field"><label for="preset">Tốc độ xử lý</label><select id="preset"><option value="ultrafast">Nhanh nhất (tệp có thể lớn hơn)</option><option value="veryfast" selected>Nhanh</option><option value="faster">Cân bằng</option><option value="fast">Chậm hơn, tối ưu dung lượng</option></select></div>
         <div id="compressHint" class="notice hidden">Chế độ nén sẽ ưu tiên giảm dung lượng. Chọn CRF cao hơn để nén mạnh hơn, nhưng chất lượng hình ảnh có thể giảm.</div>
+        <div class="tool-group au"><h3>ÂM THANH</h3>
+<label><input type="checkbox" id="noAudio"> Bỏ âm thanh gốc của video</label>
+<label>Âm lượng gốc: <b id="origVolT"></b><input type="range" id="origVol" min="0" max="200" value="100"></label>
+<label>Thêm nhạc / âm thanh: <input type="file" id="musicFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg"></label>
+<div id="musicBox" class="hidden"><audio id="music" controls style="width:100%"></audio>
+<label>Âm lượng nhạc: <b id="musVolT"></b><input type="range" id="musVol" min="0" max="200" value="100"></label>
+<label>Lấy nhạc từ giây: <b id="mStartT"></b><input type="range" id="mStart" min="0" step="0.1" value="0"></label>
+<label>Đến giây: <b id="mEndT"></b><input type="range" id="mEnd" min="0" step="0.1"></label>
+<label>Chèn vào video tại giây: <b id="mAtT"></b><input type="range" id="mAt" min="0" step="0.1" value="0"></label>
+<div class="mt"><i id="mBar"></i></div>
+<label><input type="checkbox" id="mLoop"> Lặp nhạc cho đến hết video</label>
+<button id="mFit">Khớp độ dài video</button> <button id="mRemove" class="danger">Bỏ nhạc</button></div></div>
         <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px"><button id="loadEngine" class="good">① Tải bộ xử lý video</button><button id="exportBtn" class="primary" disabled>② Xuất video</button></div>
         <div class="progress"><div id="progressBar"></div></div><div class="progress-text" id="progressText">Chưa có tác vụ nào.</div>
         <div class="result" id="result"><div id="resultSummary"></div><div style="margin-top:8px"><a id="downloadLink" href="#" download="video-output.mp4">Tải video đã xử lý ↓</a></div></div>
@@ -94,8 +108,10 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
     </section>
   </main>
 </div>
-<div class="footer">Video Studio · Xử lý cục bộ bằng FFmpeg.wasm · Không gửi video lên máy chủ · Bản sửa 2</div>
+<div class="footer">Video Studio · Xử lý cục bộ bằng FFmpeg.wasm · Không gửi video lên máy chủ · Bản sửa 3</div>
 </div>
+
+<div class="ov hidden" id="ov" role="dialog" aria-modal="true"><div><h3 id="ovTitle">Đang xử lý…</h3><div class="progress"><div id="ovBar"></div></div><p id="ovText"></p><p class="small muted" id="ovTime"></p><button id="ovCancel" class="danger">Huỷ</button></div></div>
 
 <script type="module">
 const FFmpegClass = window.FFmpegWASM?.FFmpeg;
@@ -107,7 +123,7 @@ const state = { files: [], selected: -1, ffmpeg: null, loaded: false, mode: 'edi
 const fmtSize = n => n < 1024*1024 ? (n/1024).toFixed(0)+' KB' : (n/1024/1024).toFixed(2)+' MB';
 const safeName = s => s.replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'') || 'video';
 const setStatus = (s,ready=false) => { $('statusText').textContent=s; $('statusDot').className='dot'+(ready?' ready':''); };
-const setProgress = (p,t) => { $('progressBar').style.width=Math.max(0,Math.min(100,p))+'%'; $('progressText').textContent=t; };
+const setProgress = (p,t) => { $('progressBar').style.width=Math.max(0,Math.min(100,p))+'%'; $('progressText').textContent=t; $('ovBar').style.width=$('progressBar').style.width; $('ovText').textContent=t; };
 const current = () => state.files[state.selected] || null;
 
 function renderFiles(){
@@ -230,7 +246,7 @@ async function exportOne(){
   if(state.rotation===0&&!state.flipH&&!state.flipV&&$('startTime').value==='0'&&$('endTime').value===''&&$('resolution').value==='original'&&$('fps').value==='original'){
     // Still transcode to apply the selected compression / output container.
   }
-  await state.ffmpeg.exec(args);
+  await state.ffmpeg.exec(['-y',...args]);
   const data=await state.ffmpeg.readFile(output);
   return {data,ext};
 }
@@ -246,7 +262,7 @@ async function mergeVideos(){
   const list=names.map(n=>"file '"+n+"'").join('\n');
   await ff.writeFile('concat_list.txt',new TextEncoder().encode(list));
   const out='video_studio_merged.'+ext;
-  await ff.exec(['-f','concat','-safe','0','-i','concat_list.txt','-vf',videoFilters(),'-c:v','libx264','-preset',$('preset').value,'-crf',$('quality').value,'-pix_fmt','yuv420p','-r',$('fps').value==='original'?'30':$('fps').value,'-c:a','aac','-b:a','128k',...(ext==='mp4'?['-movflags','+faststart']:['-f','mov']),out]);
+  await ff.exec(['-y','-f','concat','-safe','0','-i','concat_list.txt','-vf',videoFilters(),'-c:v','libx264','-preset',$('preset').value,'-crf',$('quality').value,'-pix_fmt','yuv420p','-r',$('fps').value==='original'?'30':$('fps').value,'-c:a','aac','-b:a','128k',...(ext==='mp4'?['-movflags','+faststart']:['-f','mov']),out]);
   return {data:await ff.readFile(out),ext};
 }
 function showResult(data,ext,sourceSize){
@@ -258,20 +274,70 @@ function showResult(data,ext,sourceSize){
   $('resultSummary').innerHTML=`<b>Hoàn tất!</b><br>Dung lượng đầu ra: ${fmtSize(outSize)}${sourceSize?`<br>Dung lượng đầu vào: ${fmtSize(sourceSize)}<br>Thay đổi dung lượng: <b>${diff>=0?diff+'% giảm':Math.abs(diff)+'% tăng'}</b>`:''}`;
   $('result').style.display='block';setProgress(100,'Đã xử lý xong video.');
 }
-$('mergeBtn').onclick=async()=>{
+let cancelled=false;
+async function run(title,job){
   if(state.busy)return;
-  try{state.busy=true;renderFiles();await loadEngine();if(!state.loaded)return;const total=state.files.reduce((s,x)=>s+x.file.size,0);const res=await mergeVideos();showResult(res.data,res.ext,total);}
-  catch(e){console.error(e);setProgress(0,e.message);alert(e.message);}
-  finally{state.busy=false;renderFiles();}
-};
-$('exportBtn').onclick=async()=>{
-  if(state.busy)return;
-  try{
-    state.busy=true;renderFiles();if(!state.loaded)await loadEngine();if(!state.loaded)return;
-    const item=current();const res=await exportOne();showResult(res.data,res.ext,item.file.size);
-  }catch(e){console.error(e);setProgress(0,e.message);alert(e.message);}
-  finally{state.busy=false;renderFiles();}
-};
+  state.busy=true;cancelled=false;renderFiles();
+  $('ovTitle').textContent=title;setProgress(0,'Đang chuẩn bị…');
+  $('ov').classList.remove('hidden');document.querySelector('.app').inert=true;$('preview').pause();
+  const t0=Date.now(),timer=setInterval(()=>{$('ovTime').textContent='Đã chạy '+Math.round((Date.now()-t0)/1000)+' giây';$('ovCancel').disabled=!state.loaded;},300);
+  try{await loadEngine();if(state.loaded&&job)await job();}
+  catch(e){console.error(e);const m=cancelled?'Đã huỷ xử lý.':(e.message||String(e));setProgress(0,m);if(!cancelled)alert(m);}
+  finally{clearInterval(timer);state.busy=false;$('ov').classList.add('hidden');document.querySelector('.app').inert=false;renderFiles();}
+}
+$('ovCancel').onclick=()=>{cancelled=true;state.ffmpeg.terminate();state.loaded=false;$('loadEngine').disabled=false;$('loadEngine').textContent='① Tải bộ xử lý video';setStatus('Đã dừng, sẽ tự tải lại ở lần xuất sau');};
+$('loadEngine').onclick=()=>run('Đang tải bộ xử lý…');
+const total=()=>state.files.reduce((n,x)=>n+x.file.size,0);
+$('mergeBtn').onclick=()=>run('Đang ghép video…',async()=>{const r=await mergeVideos();showResult(await applyAudio(r.data,r.ext),r.ext,total());});
+$('exportBtn').onclick=()=>run('Đang xử lý video…',async()=>{const size=current()?.file.size;const r=await exportOne();showResult(await applyAudio(r.data,r.ext),r.ext,size);});
+
+let musicFile=null;
+const num=id=>Number($(id).value);
+function durationOf(data){return new Promise((ok,no)=>{const v=document.createElement('video'),u=URL.createObjectURL(new Blob([data.slice()],{type:'video/mp4'}));v.onloadedmetadata=()=>{URL.revokeObjectURL(u);ok(v.duration)};v.onerror=()=>no(new Error('Không đọc được thời lượng video.'));v.src=u;});}
+async function applyAudio(data,ext){
+  const drop=$('noAudio').checked,ov=num('origVol')/100;
+  if(!musicFile&&!drop&&ov===1)return data;
+  setProgress(0,'Đang xử lý âm thanh…');
+  const ff=state.ffmpeg,dur=await durationOf(data),vin='a_in.'+ext,out='a_out.'+ext;
+  await ff.writeFile(vin,data);
+  const end=['-c:v','copy','-c:a','aac','-b:a','128k',out];
+  let code;
+  if(!musicFile){code=await ff.exec(['-y','-i',vin,...(drop?['-an','-c:v','copy',out]:['-af','volume='+ov,...end])]);}
+  else{
+    await ff.writeFile('music_in',await fetchFile(musicFile));
+    const s=num('mStart'),e=num('mEnd'),at=Math.min(num('mAt'),dur);
+    if(e-s<0.1)throw new Error('Đoạn nhạc quá ngắn: hãy kéo "Đến giây" lớn hơn "Lấy từ giây".');
+    let m=`[1:a]atrim=${s}:${e},asetpts=PTS-STARTPTS,aresample=44100`;
+    if($('mLoop').checked)m+=`,aloop=loop=-1:size=${Math.round((e-s)*44100)}`;
+    m+=`,volume=${num('musVol')/100},adelay=${Math.round(at*1000)}:all=1,apad,atrim=0:${dur}`;
+    const go=f=>ff.exec(['-y','-i',vin,'-i','music_in','-filter_complex',f,'-map','0:v','-map','[a]','-t',String(dur),...end]);
+    code=1;
+    if(!drop)code=await go(`[0:a]volume=${ov},apad,atrim=0:${dur}[o];${m}[m];[o][m]amix=inputs=2:duration=first:normalize=0[a]`);
+    if(code!==0)code=await go(m+'[a]'); // video không có tiếng hoặc đã bỏ tiếng gốc
+  }
+  if(code!==0)throw new Error('Không xử lý được âm thanh. Hãy thử tệp MP3 hoặc M4A khác.');
+  return await ff.readFile(out);
+}
+const music=$('music');
+function syncAudio(){
+  $('origVolT').textContent=$('origVol').value+'%';$('musVolT').textContent=$('musVol').value+'%';
+  for(const id of ['mStart','mEnd','mAt'])$(id+'T').textContent=num(id).toFixed(1);
+  const d=current()?.duration||0;$('mAt').max=d;
+  const len=$('mLoop').checked?d:Math.max(0,num('mEnd')-num('mStart'));
+  $('mBar').style.left=(d?num('mAt')/d*100:0)+'%';$('mBar').style.width=(d?Math.min(len,d-num('mAt'))/d*100:0)+'%';
+  const v=$('preview');v.muted=$('noAudio').checked;v.volume=Math.min(1,num('origVol')/100);music.volume=Math.min(1,num('musVol')/100);
+}
+for(const id of ['noAudio','origVol','musVol','mStart','mEnd','mAt','mLoop'])$(id).addEventListener('input',syncAudio);
+$('musicFile').onchange=e=>{const f=e.target.files[0];if(!f)return;musicFile=f;music.src=URL.createObjectURL(f);$('musicBox').classList.remove('hidden');
+  music.onloadedmetadata=()=>{for(const id of ['mStart','mEnd'])$(id).max=music.duration;$('mStart').value=0;$('mEnd').value=music.duration;$('mAt').value=0;syncAudio();};};
+$('mRemove').onclick=()=>{musicFile=null;music.pause();music.removeAttribute('src');$('musicFile').value='';$('musicBox').classList.add('hidden');};
+$('mFit').onclick=()=>{const d=current()?.duration;if(!d)return;const len=d-num('mAt');$('mEnd').value=Math.min(music.duration,num('mStart')+len);$('mLoop').checked=music.duration-num('mStart')<len;syncAudio();};
+$('preview').addEventListener('loadedmetadata',syncAudio);
+// Nghe thử: nhạc chạy theo video đang xem
+$('preview').addEventListener('timeupdate',()=>{const v=$('preview');if(!musicFile||v.paused)return;let t=v.currentTime-num('mAt');const len=num('mEnd')-num('mStart');if($('mLoop').checked&&len>0&&t>0)t%=len;
+  if(t<0||t>=len)return music.pause();if(Math.abs(music.currentTime-num('mStart')-t)>0.35)music.currentTime=num('mStart')+t;if(music.paused)music.play().catch(()=>{});});
+$('preview').addEventListener('pause',()=>music.pause());
+syncAudio();
 window.addEventListener('beforeunload',()=>{state.files.forEach(x=>URL.revokeObjectURL(x.url));if(state.outputURL)URL.revokeObjectURL(state.outputURL);});
 </script>
 </body>
